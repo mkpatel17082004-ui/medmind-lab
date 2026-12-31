@@ -1,386 +1,803 @@
-<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MedMind Lab</title>
-  <style>
-    :root {
-      --navy: #102a43;
-      --teal: #087f8c;
-      --background: #f2f7fa;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedMind Lab</title>
 
-    * { box-sizing: border-box; }
+<style>
+* {
+  box-sizing: border-box;
+}
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: var(--background);
-      color: var(--navy);
-      line-height: 1.6;
-    }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f2f7fa;
+  color: #102a43;
+  line-height: 1.6;
+}
 
-    header {
-      background: var(--navy);
-      color: white;
-      padding: 25px 16px;
-      text-align: center;
-    }
+header {
+  background: #102a43;
+  color: white;
+  padding: 25px 15px;
+  text-align: center;
+}
 
-    header h1 { margin: 0; }
+header h1 {
+  margin: 0;
+}
 
-    nav {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 15px;
-      background: #dcecf1;
-    }
+nav {
+  background: #dcecf1;
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
 
-    button {
-      padding: 11px 16px;
-      background: var(--teal);
-      color: white;
-      border: 0;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 15px;
-    }
+button {
+  background: #087f8c;
+  color: white;
+  border: none;
+  padding: 11px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin: 4px;
+  font-size: 15px;
+}
 
-    button:focus-visible, input:focus-visible,
-    textarea:focus-visible {
-      outline: 3px solid #ffbf47;
-    }
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid orange;
+}
 
-    main {
-      max-width: 1050px;
-      margin: auto;
-      padding: 20px;
-    }
+main {
+  max-width: 1050px;
+  margin: auto;
+  padding: 20px;
+}
 
-    .hero {
-      text-align: center;
-      padding: 25px 10px;
-    }
+.card {
+  background: white;
+  padding: 22px;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px #102a4315;
+}
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 18px;
-    }
+.grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(220px, 1fr));
+  gap: 15px;
+}
 
-    .card, .panel {
-      background: white;
-      border-radius: 14px;
-      padding: 22px;
-      box-shadow: 0 3px 12px #102a4314;
-    }
+input, textarea, select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 7px 0 15px;
+  border: 1px solid #9aafb9;
+  border-radius: 7px;
+  font: inherit;
+}
 
-    .card h3 { margin-top: 0; }
+textarea {
+  min-height: 100px;
+}
 
-    .panel { margin-top: 25px; }
+label {
+  display: block;
+  font-weight: bold;
+  margin-top: 12px;
+}
 
-    .hidden { display: none; }
+.entry {
+  background: #eef7f8;
+  border-left: 4px solid #087f8c;
+  padding: 14px;
+  margin-top: 12px;
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+}
 
-    label {
-      display: block;
-      margin-top: 15px;
-      font-weight: bold;
-    }
+.entry p {
+  white-space: pre-wrap;
+}
 
-    input, textarea {
-      display: block;
-      width: 100%;
-      padding: 12px;
-      margin: 6px 0 12px;
-      border: 1px solid #9aafb9;
-      border-radius: 7px;
-      font: inherit;
-    }
+.hidden {
+  display: none;
+}
 
-    textarea { min-height: 90px; }
+.danger {
+  background: #a52c3a;
+}
 
-    .entry {
-      border-left: 4px solid var(--teal);
-      padding: 10px;
-      margin-top: 12px;
-      background: #f2f7fa;
-      overflow-wrap: anywhere;
-      white-space: pre-wrap;
-    }
+.secondary {
+  background: #385a70;
+}
 
-    footer {
-      text-align: center;
-      padding: 25px;
-      color: #526777;
-    }
-  </style>
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #526777;
+}
+</style>
 </head>
 
 <body>
+
 <header>
   <h1>🧠 MedMind Lab</h1>
   <p>Your Medical Research & Innovation Workspace</p>
 </header>
 
-<nav aria-label="Main navigation">
-  <button onclick="show('home')">Home</button>
-  <button onclick="show('dashboard')">Dashboard</button>
-  <button onclick="show('research')">Research</button>
-  <button onclick="show('literature')">Literature</button>
-  <button onclick="show('innovation')">Innovation</button>
-  <button onclick="show('journal')">Journal</button>
+<nav>
+  <button onclick="showPage('home')">Home</button>
+  <button onclick="showPage('dashboard')">Dashboard</button>
+  <button onclick="showPage('research')">Research</button>
+  <button onclick="showPage('journal')">Journal</button>
+  <button onclick="showPage('literature')">Literature</button>
+  <button onclick="showPage('innovation')">Innovation</button>
+  <button onclick="showPage('backup')">Backup</button>
 </nav>
 
 <main>
-  <section id="home">
-    <div class="hero">
-      <h2>Welcome to MedMind Lab</h2>
-      <p>Explore medical knowledge, develop research
-      questions and organise your innovative ideas.</p>
-      <button onclick="show('dashboard')">
-        Open My Dashboard
-      </button>
+
+<section id="home">
+  <div class="card">
+    <h2>Welcome to MedMind Lab</h2>
+    <p>
+      Explore medical knowledge, develop research
+      questions, record discoveries and create
+      innovative healthcare solutions.
+    </p>
+    <button onclick="showPage('dashboard')">
+      Open Dashboard
+    </button>
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+      <h3>🔬 Research Question Builder</h3>
+      <p>Create research questions using PICO or PECO.</p>
+      <button onclick="showPage('research')">Explore</button>
     </div>
 
-    <div class="grid">
-      <div class="card">
-        <h3>🔬 Research Question Builder</h3>
-        <p>Structure research questions using PICO or PECO.</p>
-        <button onclick="show('research')">Explore</button>
-      </div>
-
-      <div class="card">
-        <h3>📚 Literature Explorer</h3>
-        <p>Begin exploring published medical research.</p>
-        <button onclick="show('literature')">Explore</button>
-      </div>
-
-      <div class="card">
-        <h3>💡 Innovation Studio</h3>
-        <p>Capture creative ideas for healthcare.</p>
-        <button onclick="show('innovation')">Explore</button>
-      </div>
-
-      <div class="card">
-        <h3>📓 Discovery Journal</h3>
-        <p>Record observations and discoveries.</p>
-        <button onclick="show('journal')">Explore</button>
-      </div>
+    <div class="card">
+      <h3>📓 Discovery Journal</h3>
+      <p>Organise your medical learning and discoveries.</p>
+      <button onclick="showPage('journal')">Explore</button>
     </div>
-  </section>
 
-  <section id="dashboard" class="panel hidden">
+    <div class="card">
+      <h3>📚 Literature Explorer</h3>
+      <p>Search PubMed and save article references.</p>
+      <button onclick="showPage('literature')">Explore</button>
+    </div>
+
+    <div class="card">
+      <h3>💡 Innovation Studio</h3>
+      <p>Develop and organise healthcare innovation ideas.</p>
+      <button onclick="showPage('innovation')">Explore</button>
+    </div>
+
+  </div>
+</section>
+
+<section id="dashboard" class="hidden">
+  <div class="card">
     <h2>📊 My Dashboard</h2>
-    <p>Welcome to your personal research workspace.</p>
-    <div id="stats" aria-live="polite"></div>
-  </section>
+    <p>Track your MedMind Lab progress.</p>
+    <div id="dashboardStats" class="grid"></div>
+  </div>
+</section>
 
-  <section id="research" class="panel hidden">
+<section id="research" class="hidden">
+  <div class="card">
     <h2>🔬 Research Question Builder</h2>
-    <p>Choose PICO for interventions or PECO for exposures.</p>
 
-    <label for="framework">Framework</label>
-    <select id="framework" style="padding:12px;width:100%">
-      <option value="PICO">PICO</option>
-      <option value="PECO">PECO</option>
-    </select>
+    <form id="researchForm">
+      <input type="hidden" name="editId">
 
-    <label for="population">Population</label>
-    <input id="population" placeholder="e.g. Adults with diabetes">
+      <label>Research Title</label>
+      <input name="title" required>
 
-    <label for="intervention" id="interventionLabel">
-      Intervention
-    </label>
-    <input id="intervention" placeholder="Intervention or exposure">
+      <label>Research Framework</label>
+      <select name="framework" id="framework">
+        <option value="PICO">PICO</option>
+        <option value="PECO">PECO</option>
+      </select>
 
-    <label for="comparison">Comparison</label>
-    <input id="comparison" placeholder="Comparison group">
+      <label>Population</label>
+      <input name="population" required>
 
-    <label for="outcome">Outcome</label>
-    <input id="outcome" placeholder="Outcome of interest">
+      <label id="factorLabel">Intervention</label>
+      <input name="factor" required>
 
-    <button onclick="saveResearch()">Save Research Question</button>
+      <label>Comparison</label>
+      <input name="comparison" required>
+
+      <label>Outcome</label>
+      <input name="outcome" required>
+
+      <label>Study Design</label>
+      <input name="design"
+        placeholder="e.g. Randomised controlled trial">
+
+      <label>Research Hypothesis / Notes</label>
+      <textarea name="notes"></textarea>
+
+      <button type="submit">Save Research Question</button>
+      <button type="reset" class="secondary">Clear</button>
+    </form>
+
     <h3>Saved Research Questions</h3>
+    <input id="researchSearch" placeholder="Search research questions">
     <div id="researchList"></div>
-  </section>
+  </div>
+</section>
 
-  <section id="literature" class="panel hidden">
-    <h2>📚 Literature Explorer</h2>
-    <p>Search biomedical publications using PubMed.</p>
-    <label for="searchTerm">Research topic</label>
-    <input id="searchTerm" placeholder="e.g. diabetes prevention">
-    <button onclick="searchPubMed()">Search PubMed</button>
-    <p><small>Search opens PubMed in a new tab.</small></p>
-  </section>
-
-  <section id="innovation" class="panel hidden">
-    <h2>💡 Innovation Studio</h2>
-    <p>Record a healthcare problem and your proposed solution.</p>
-
-    <label for="problem">Problem</label>
-    <textarea id="problem"></textarea>
-
-    <label for="solution">Proposed solution</label>
-    <textarea id="solution"></textarea>
-
-    <button onclick="saveEntry('innovation')">Save Idea</button>
-    <h3>Saved Ideas</h3>
-    <div id="innovationList"></div>
-  </section>
-
-  <section id="journal" class="panel hidden">
+<section id="journal" class="hidden">
+  <div class="card">
     <h2>📓 Discovery Journal</h2>
-    <p>Document what you learn and discover.</p>
 
-    <label for="journalTitle">Entry title</label>
-    <input id="journalTitle">
+    <form id="journalForm">
+      <input type="hidden" name="editId">
 
-    <label for="journalText">Notes</label>
-    <textarea id="journalText"></textarea>
+      <label>Entry Title</label>
+      <input name="title" required>
 
-    <button onclick="saveEntry('journal')">Save Entry</button>
-    <h3>Journal Entries</h3>
+      <label>Category</label>
+      <select name="category">
+        <option>Clinical Learning</option>
+        <option>Research Discovery</option>
+        <option>Medical Innovation</option>
+        <option>Questions for Further Study</option>
+        <option>Personal Reflection</option>
+      </select>
+
+      <label>Tags</label>
+      <input name="tags"
+        placeholder="e.g. diabetes, cardiology">
+
+      <label>Discovery Notes</label>
+      <textarea name="notes" required></textarea>
+
+      <button type="submit">Save Journal Entry</button>
+      <button type="reset" class="secondary">Clear</button>
+    </form>
+
+    <h3>Saved Journal Entries</h3>
+    <input id="journalSearch" placeholder="Search journal">
     <div id="journalList"></div>
-  </section>
+  </div>
+</section>
+
+<section id="literature" class="hidden">
+  <div class="card">
+    <h2>📚 Literature Explorer</h2>
+
+    <p>Search biomedical research using PubMed.</p>
+
+    <label>Search Keywords</label>
+    <input id="pubmedQuery"
+      placeholder="e.g. type 2 diabetes exercise">
+
+    <button onclick="searchPubMed()">Search PubMed</button>
+
+    <h3>Save an Article Reference</h3>
+
+    <form id="literatureForm">
+      <input type="hidden" name="editId">
+
+      <label>Article Title</label>
+      <input name="title" required>
+
+      <label>PMID</label>
+      <input name="pmid" inputmode="numeric"
+        pattern="[0-9]*">
+
+      <label>Author / Journal / Year</label>
+      <input name="citation">
+
+      <label>Reading Notes</label>
+      <textarea name="notes"></textarea>
+
+      <button type="submit">Save Article</button>
+      <button type="reset" class="secondary">Clear</button>
+    </form>
+
+    <h3>Saved Literature</h3>
+    <input id="literatureSearch"
+      placeholder="Search saved articles">
+    <div id="literatureList"></div>
+  </div>
+</section>
+
+<section id="innovation" class="hidden">
+  <div class="card">
+    <h2>💡 Innovation Studio</h2>
+
+    <form id="innovationForm">
+      <input type="hidden" name="editId">
+
+      <label>Innovation Title</label>
+      <input name="title" required>
+
+      <label>Healthcare Problem</label>
+      <textarea name="problem" required></textarea>
+
+      <label>Who Is Affected?</label>
+      <textarea name="audience"></textarea>
+
+      <label>Proposed Solution</label>
+      <textarea name="solution" required></textarea>
+
+      <label>Feasibility, Safety and Ethics</label>
+      <textarea name="feasibility"></textarea>
+
+      <label>Next Development Step</label>
+      <textarea name="next"></textarea>
+
+      <label>Project Status</label>
+      <select name="status">
+        <option>Idea</option>
+        <option>Researching</option>
+        <option>Prototype Planning</option>
+        <option>Testing</option>
+      </select>
+
+      <button type="submit">Save Innovation</button>
+      <button type="reset" class="secondary">Clear</button>
+    </form>
+
+    <h3>Saved Innovations</h3>
+    <input id="innovationSearch"
+      placeholder="Search innovation ideas">
+    <div id="innovationList"></div>
+  </div>
+</section>
+
+<section id="backup" class="hidden">
+  <div class="card">
+    <h2>💾 Data Backup</h2>
+
+    <p>
+      Your entries are stored locally in your browser.
+      Download backups regularly.
+    </p>
+
+    <button onclick="exportData()">Download Backup</button>
+
+    <label>Restore Backup</label>
+    <input type="file" id="backupFile"
+      accept=".json,application/json">
+
+    <button onclick="importData()" class="secondary">
+      Restore Backup
+    </button>
+
+    <p>
+      ⚠️ Restoring a backup replaces your current entries.
+    </p>
+  </div>
+</section>
+
 </main>
 
 <footer>
   MedMind Lab | Learn • Research • Innovate
+  <p>Personal learning prototype. Not for clinical records.</p>
 </footer>
 
 <script>
-  const keys = ['research', 'innovation', 'journal'];
+const types = [
+  "research",
+  "journal",
+  "literature",
+  "innovation"
+];
 
-  function getEntries(type) {
-    try {
-      const data = JSON.parse(localStorage.getItem('medmind_' + type));
-      return Array.isArray(data) ? data : [];
-    } catch {
-      return [];
+const storageKey = "medmind_v3";
+
+function emptyData() {
+  return {
+    research: [],
+    journal: [],
+    literature: [],
+    innovation: []
+  };
+}
+
+function validData(data) {
+  return data &&
+    types.every(type =>
+      Array.isArray(data[type])
+    );
+}
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem(storageKey);
+
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (validData(parsed)) return parsed;
     }
+  } catch (error) {
+    console.error(error);
   }
 
-  function storeEntries(type, entries) {
+  const data = emptyData();
+
+  // Import entries from the previous MedMind Lab version.
+  ["research", "journal", "innovation"].forEach(type => {
     try {
-      localStorage.setItem('medmind_' + type, JSON.stringify(entries));
-      return true;
-    } catch {
-      alert('Unable to save. Check browser storage settings.');
-      return false;
+      const old = JSON.parse(
+        localStorage.getItem("medmind_" + type) || "[]"
+      );
+
+      if (Array.isArray(old)) {
+        data[type] = old
+          .filter(item => typeof item === "string")
+          .map(item => ({
+            id: makeId(),
+            title: item.split("\n")[0],
+            notes: item,
+            created: new Date().toISOString()
+          }));
+      }
+    } catch (error) {
+      console.error(error);
     }
-  }
-
-  function show(id) {
-    document.querySelectorAll('main > section').forEach(section => {
-      section.classList.toggle('hidden', section.id !== id);
-    });
-    updateDisplay();
-    window.scrollTo(0, 0);
-  }
-
-  document.getElementById('framework').addEventListener('change', function () {
-    document.getElementById('interventionLabel').textContent =
-      this.value === 'PICO' ? 'Intervention' : 'Exposure';
   });
 
-  function saveResearch() {
-    const fields = ['population', 'intervention', 'comparison', 'outcome'];
-    const values = fields.map(id => document.getElementById(id).value.trim());
+  return data;
+}
 
-    if (values.some(value => !value)) {
-      alert('Please complete all four fields.');
-      return;
-    }
+function makeId() {
+  return Date.now().toString(36) +
+    Math.random().toString(36).slice(2);
+}
 
-    const framework = document.getElementById('framework').value;
-    const entry = framework + '\n' +
-      'P: ' + values[0] + '\n' +
-      (framework === 'PICO' ? 'I: ' : 'E: ') + values[1] + '\n' +
-      'C: ' + values[2] + '\n' +
-      'O: ' + values[3];
+let database = loadData();
 
-    const entries = getEntries('research');
-    entries.push(entry);
-
-    if (storeEntries('research', entries)) {
-      fields.forEach(id => document.getElementById(id).value = '');
-      updateDisplay();
-      alert('Research question saved!');
-    }
+function saveDatabase() {
+  try {
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify(database)
+    );
+    return true;
+  } catch (error) {
+    alert("Unable to save. Check browser storage.");
+    return false;
   }
+}
 
-  function saveEntry(type) {
-    const ids = type === 'innovation'
-      ? ['problem', 'solution']
-      : ['journalTitle', 'journalText'];
-
-    const values = ids.map(id => document.getElementById(id).value.trim());
-
-    if (values.some(value => !value)) {
-      alert('Please complete both fields.');
-      return;
-    }
-
-    const entry = values.join('\n\n');
-    const entries = getEntries(type);
-    entries.push(entry);
-
-    if (storeEntries(type, entries)) {
-      ids.forEach(id => document.getElementById(id).value = '');
-      updateDisplay();
-      alert('Saved successfully!');
-    }
-  }
-
-  function updateDisplay() {
-    keys.forEach(type => {
-      const list = document.getElementById(type + 'List');
-      list.replaceChildren();
-
-      const entries = getEntries(type);
-
-      if (!entries.length) {
-        list.textContent = 'No saved entries yet.';
-      }
-
-      entries.forEach(entry => {
-        const item = document.createElement('div');
-        item.className = 'entry';
-        item.textContent = entry;
-        list.appendChild(item);
-      });
-    });
-
-    const stats = document.getElementById('stats');
-    stats.replaceChildren();
-
-    keys.forEach(type => {
-      const item = document.createElement('p');
-      item.textContent =
-        type.charAt(0).toUpperCase() + type.slice(1) +
-        ' entries: ' + getEntries(type).length;
-      stats.appendChild(item);
-    });
-  }
-
-  function searchPubMed() {
-    const term = document.getElementById('searchTerm').value.trim();
-
-    if (!term) {
-      alert('Please enter a research topic.');
-      return;
-    }
-
-    const url = 'https://pubmed.ncbi.nlm.nih.gov/?term=' +
-      encodeURIComponent(term);
-
-    window.open(url, '_blank', 'noopener,noreferrer');
-  }
+function showPage(page) {
+  document.querySelectorAll("main section").forEach(section => {
+    section.classList.toggle(
+      "hidden",
+      section.id !== page
+    );
+  });
 
   updateDisplay();
+  window.scrollTo(0, 0);
+}
+
+function formValues(form) {
+  return Object.fromEntries(
+    [...new FormData(form)].map(([key, value]) =>
+      [key, String(value).trim()]
+    )
+  );
+}
+
+function researchQuestion(entry) {
+  return "Among " + entry.population +
+    ", does " + entry.factor +
+    " compared with " + entry.comparison +
+    " affect " + entry.outcome + "?";
+}
+
+function setupForm(type) {
+  const form = document.getElementById(type + "Form");
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const entry = formValues(form);
+    const editId = entry.editId;
+    delete entry.editId;
+
+    const existing = database[type].find(
+      item => item.id === editId
+    );
+
+    entry.id = existing ? existing.id : makeId();
+    entry.created = existing
+      ? existing.created
+      : new Date().toISOString();
+
+    entry.updated = new Date().toISOString();
+
+    if (type === "research") {
+      entry.question = researchQuestion(entry);
+    }
+
+    const previous = database[type];
+
+    if (existing) {
+      database[type] = previous.map(item =>
+        item.id === editId ? entry : item
+      );
+    } else {
+      database[type] = [entry, ...previous];
+    }
+
+    if (!saveDatabase()) {
+      database[type] = previous;
+      return;
+    }
+
+    form.reset();
+    updateDisplay();
+    alert("Saved successfully!");
+  });
+}
+
+types.forEach(setupForm);
+
+document.getElementById("framework")
+  .addEventListener("change", updateFramework);
+
+function updateFramework() {
+  const framework =
+    document.getElementById("framework").value;
+
+  document.getElementById("factorLabel").textContent =
+    framework === "PECO" ? "Exposure" : "Intervention";
+}
+
+function addText(parent, tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = String(text || "");
+  parent.appendChild(element);
+  return element;
+}
+
+function renderEntries(type) {
+  const container =
+    document.getElementById(type + "List");
+
+  const search =
+    document.getElementById(type + "Search")
+      .value.toLowerCase();
+
+  container.replaceChildren();
+
+  const entries = database[type].filter(item =>
+    JSON.stringify(item).toLowerCase().includes(search)
+  );
+
+  if (!entries.length) {
+    addText(container, "p", "No matching entries.");
+    return;
+  }
+
+  entries.forEach(entry => {
+    const card = document.createElement("div");
+    card.className = "entry";
+
+    addText(card, "h3", entry.title || "Untitled");
+
+    if (entry.created) {
+      addText(
+        card,
+        "small",
+        new Date(entry.created).toLocaleDateString()
+      );
+    }
+
+    Object.entries(entry).forEach(([key, value]) => {
+      if (
+        ["id", "title", "created", "updated"].includes(key)
+        || !value
+      ) return;
+
+      addText(
+        card,
+        "p",
+        key + ": " + value
+      );
+    });
+
+    if (
+      type === "literature" &&
+      /^[0-9]+$/.test(entry.pmid || "")
+    ) {
+      const link = document.createElement("a");
+
+      link.href =
+        "https://pubmed.ncbi.nlm.nih.gov/" +
+        encodeURIComponent(entry.pmid) + "/";
+
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Open PubMed Article";
+
+      card.appendChild(link);
+      card.appendChild(document.createElement("br"));
+    }
+
+    const editButton = document.createElement("button");
+    editButton.textContent = "Edit";
+    editButton.className = "secondary";
+
+    editButton.addEventListener("click", () => {
+      const form =
+        document.getElementById(type + "Form");
+
+      [...form.elements].forEach(element => {
+        if (!element.name) return;
+
+        element.value = element.name === "editId"
+          ? entry.id
+          : (entry[element.name] || "");
+      });
+
+      if (type === "research") updateFramework();
+
+      form.scrollIntoView({ behavior: "smooth" });
+    });
+
+    card.appendChild(editButton);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete";
+    deleteButton.className = "danger";
+
+    deleteButton.addEventListener("click", () => {
+      if (!confirm("Delete this entry?")) return;
+
+      const previous = database[type];
+
+      database[type] = previous.filter(
+        item => item.id !== entry.id
+      );
+
+      if (!saveDatabase()) {
+        database[type] = previous;
+      }
+
+      updateDisplay();
+    });
+
+    card.appendChild(deleteButton);
+    container.appendChild(card);
+  });
+}
+
+function updateDashboard() {
+  const container =
+    document.getElementById("dashboardStats");
+
+  container.replaceChildren();
+
+  types.forEach(type => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    addText(card, "h3", type.toUpperCase());
+    addText(card, "h2", database[type].length);
+
+    container.appendChild(card);
+  });
+}
+
+function updateDisplay() {
+  types.forEach(renderEntries);
+  updateDashboard();
+}
+
+types.forEach(type => {
+  document.getElementById(type + "Search")
+    .addEventListener("input", () => {
+      renderEntries(type);
+    });
+});
+
+function searchPubMed() {
+  const query =
+    document.getElementById("pubmedQuery").value.trim();
+
+  if (!query) {
+    alert("Enter search keywords.");
+    return;
+  }
+
+  const url =
+    "https://pubmed.ncbi.nlm.nih.gov/?term=" +
+    encodeURIComponent(query);
+
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
+function exportData() {
+  const backup = {
+    app: "MedMind Lab",
+    version: 3,
+    data: database
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(backup, null, 2)],
+    { type: "application/json" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "medmind-backup.json";
+  link.click();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function importData() {
+  const file =
+    document.getElementById("backupFile").files[0];
+
+  if (!file) {
+    alert("Select a backup file.");
+    return;
+  }
+
+  if (file.size > 5000000) {
+    alert("Backup file is too large.");
+    return;
+  }
+
+  try {
+    const backup = JSON.parse(await file.text());
+
+    if (
+      backup.app !== "MedMind Lab" ||
+      backup.version !== 3 ||
+      !validData(backup.data)
+    ) {
+      throw new Error("Invalid backup");
+    }
+
+    if (!confirm("Replace all current entries?")) return;
+
+    const previous = database;
+    database = backup.data;
+
+    if (!saveDatabase()) {
+      database = previous;
+      return;
+    }
+
+    updateDisplay();
+    alert("Backup restored!");
+  } catch (error) {
+    alert("Invalid backup file.");
+  }
+}
+
+saveDatabase();
+updateDisplay();
 </script>
+
 </body>
 </html>
