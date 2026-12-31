@@ -1,0 +1,5 @@
+/
+├── index.html      (Week 7 updated app)
+├── manifest.json   (PWA metadata)
+├── sw.js           (Update-safe offline cache)
+└── icon.svg        (App icon)
