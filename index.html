@@ -149,7 +149,6 @@ main {
   align-items: center;
 }
 
-
 .task-row {
   display: flex;
   align-items: center;
@@ -431,8 +430,9 @@ footer {
       <button type="reset" class="secondary">Clear</button>
       <button type="button" class="secondary" onclick="window.print()">Print</button>
     </form>
-<h3>Saved Notes</h3>
-  <div class="toolbar">
+
+    <h3>Saved Notes</h3>
+    <div class="toolbar">
       <input id="journalSearch" placeholder="Search knowledge base...">
       <select id="journalFilter">
         <option value="">All Categories</option>
@@ -448,7 +448,8 @@ footer {
       </select>
       <button type="button" class="secondary" onclick="clearFilters('journal')">Clear</button>
     </div>
-  
+    <div id="journalList"></div>
+  </div>
 
   <div class="card">
     <h3>🧭 Curated Resource Directory</h3>
@@ -511,6 +512,7 @@ footer {
         <option>Drafting</option>
         <option>Submitted</option>
       </select>
+      <button type="button" class="secondary" onclick="clearFilters('research')">Clear</button>
     </div>
     <div id="researchList"></div>
   </div>
@@ -548,6 +550,7 @@ footer {
       <select id="literatureFilter">
         <option value="">All Research Links</option>
       </select>
+      <button type="button" class="secondary" onclick="clearFilters('literature')">Clear</button>
     </div>
     <div id="literatureList"></div>
   </div>
@@ -587,6 +590,7 @@ footer {
         <option>Side Project</option>
         <option>Book / Ethics Reflection</option>
       </select>
+      <button type="button" class="secondary" onclick="clearFilters('creative')">Clear</button>
     </div>
     <div id="creativeList"></div>
   </div>
@@ -653,6 +657,7 @@ const storageKey = "medmind_v4";
 const legacyKey = "medmind_v3";
 const themeKey = "medmind_theme";
 const pinKey = "medmind_pin_hash";
+const lastBackupKey = "medmind_last_backup_v4";
 
 const fieldLabels = {
   stage: "Pipeline Stage",
@@ -729,12 +734,28 @@ function loadData() {
 
 let database = loadData();
 
+function storageAvailable() {
+  try {
+    const testKey = "__medmind_test__";
+    localStorage.setItem(testKey, "1");
+    localStorage.removeItem(testKey);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 function saveDatabase() {
+  if (!storageAvailable()) {
+    alert("Browser storage (localStorage) is blocked or unavailable here, so data will NOT survive refresh. Exit Private Browsing or check Safari site settings.");
+    return false;
+  }
   try {
     localStorage.setItem(storageKey, JSON.stringify(database));
     return true;
   } catch (e) {
-    alert("Unable to save. Check browser storage.");
+    console.error("saveDatabase failed:", e);
+    alert("Could not save data (storage may be full): " + e.message);
     return false;
   }
 }
@@ -820,27 +841,46 @@ function renderTasks() {
 
 function saveScratchpad() {
   database.scratchpad = document.getElementById("scratchpad").value;
-  saveDatabase();
-  alert("Scratchpad saved.");
+  if (saveDatabase()) alert("Scratchpad saved.");
 }
 
 function sendScratchpadTo(target) {
-  const text = document.getElementById("scratchpad").value.trim();
+  const scratchEl = document.getElementById("scratchpad");
+  const text = (scratchEl ? scratchEl.value : "").trim();
   if (!text) return alert("Scratchpad is empty.");
-  const firstLine = text.split("\n")[0].slice(0, 80);
+
+  database.scratchpad = text;
+  const firstLine = text.split("\n")[0].slice(0, 80) || "Quick Note";
+
   if (target === "journal") {
     database.journal.unshift({
-      id: makeId(), title: firstLine, category: "Case Log / Pearl",
-      system: "", tags: "scratchpad", notes: text, created: new Date().toISOString()
+      id: makeId(),
+      title: firstLine,
+      category: "Case Log / Pearl",
+      system: "",
+      tags: "scratchpad",
+      notes: text,
+      created: new Date().toISOString(),
+      updated: new Date().toISOString()
     });
   } else {
     database.research.unshift({
-      id: makeId(), title: firstLine, stage: "Idea", framework: "PICO",
-      population: "TBD", factor: "TBD", comparison: "TBD", outcome: "TBD",
-      design: "", notes: text, created: new Date().toISOString()
+      id: makeId(),
+      title: firstLine,
+      stage: "Idea",
+      framework: "PICO",
+      population: "TBD",
+      factor: "TBD",
+      comparison: "TBD",
+      outcome: "TBD",
+      design: "",
+      notes: text,
+      created: new Date().toISOString(),
+      updated: new Date().toISOString()
     });
   }
-  saveDatabase();
+
+  if (!saveDatabase()) return;
   showPage(target);
 }
 
@@ -904,7 +944,7 @@ function renderProfile() {
   });
 }
 
-/* Core CRUD + Kanban */
+/* Core CRUD + Kanban + Step 3 Filters */
 function getResearchTitle(id) {
   const r = database.research.find(x => x.id === id);
   return r ? (r.title || "Untitled Research") : "Linked Question Removed";
@@ -922,6 +962,31 @@ function syncLiteratureResearchOptions() {
   });
   if ([...sel.options].some(o => o.value === curSel)) sel.value = curSel;
   if ([...flt.options].some(o => o.value === curFlt)) flt.value = curFlt;
+}
+
+function syncJournalSystemFilter() {
+  const sel = document.getElementById("journalSystemFilter");
+  if (!sel) return;
+  const current = sel.value;
+  const systems = [...new Set(
+    database.journal.map(item => (item.system || "").trim()).filter(Boolean)
+  )].sort((a, b) => a.localeCompare(b));
+
+  sel.replaceChildren(new Option("All Systems", ""));
+  systems.forEach(sys => sel.add(new Option(sys, sys)));
+  if ([...sel.options].some(o => o.value === current)) sel.value = current;
+}
+
+function clearFilters(type) {
+  const search = document.getElementById(type + "Search");
+  const filter = document.getElementById(type + "Filter");
+  if (search) search.value = "";
+  if (filter) filter.value = "";
+  if (type === "journal") {
+    const sys = document.getElementById("journalSystemFilter");
+    if (sys) sys.value = "";
+  }
+  renderEntries(type);
 }
 
 function showPage(page) {
@@ -1000,6 +1065,10 @@ function renderEntries(type) {
       if (!match) return false;
     }
     if (type === "journal" && fv && item.category !== fv) return false;
+    if (type === "journal") {
+      const sysVal = document.getElementById("journalSystemFilter")?.value || "";
+      if (sysVal && (item.system || "").trim() !== sysVal) return false;
+    }
     if (type === "research" && fv && (item.stage || "Idea") !== fv) return false;
     if (type === "creative" && fv && item.category !== fv) return false;
     if (type === "literature" && fv) {
@@ -1093,17 +1162,33 @@ function renderEntries(type) {
   });
 }
 
-function renderCounts(containerId, items, field, fallback) {
+function renderCounts(containerId, items, field, fallback, targetPage, filterId) {
   const el = document.getElementById(containerId);
   el.replaceChildren();
   const counts = {};
-  items.forEach(i => { const k = i[field] || fallback; counts[k] = (counts[k] || 0) + 1; });
+  items.forEach(i => {
+    const k = i[field] || fallback;
+    counts[k] = (counts[k] || 0) + 1;
+  });
   const entries = Object.entries(counts);
-  if (!entries.length) { el.textContent = "No entries yet."; return; }
+  if (!entries.length) {
+    el.textContent = "No entries yet.";
+    return;
+  }
   entries.forEach(([k, v]) => {
-    const p = document.createElement("p");
-    p.textContent = `${k}: ${v}`;
-    el.appendChild(p);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "secondary";
+    btn.textContent = `${k} (${v})`;
+    btn.onclick = () => {
+      showPage(targetPage);
+      const sel = document.getElementById(filterId);
+      if (sel) {
+        sel.value = k;
+        sel.dispatchEvent(new Event("change"));
+      }
+    };
+    el.appendChild(btn);
   });
 }
 
@@ -1118,19 +1203,22 @@ function updateDashboard() {
     card.append(h3, h2);
     stats.appendChild(card);
   });
-  renderCounts("journalBreakdown", database.journal, "category", "Uncategorised");
-  renderCounts("researchBreakdown", database.research, "stage", "Idea");
+  renderCounts("journalBreakdown", database.journal, "category", "Uncategorised", "journal", "journalFilter");
+  renderCounts("researchBreakdown", database.research, "stage", "Idea", "research", "researchFilter");
 }
 
 function updateBackupMeta() {
   const box = document.getElementById("backupMeta");
   const total = types.reduce((s, t) => s + database[t].length, 0) + database.tasks.length;
   const kb = (new Blob([JSON.stringify(database)]).size / 1024).toFixed(1);
-  box.textContent = `Total Items: ${total} • Storage Used: ${kb} KB • Schema: medmind_v4`;
+  const lastRaw = localStorage.getItem(lastBackupKey);
+  const lastText = lastRaw ? new Date(lastRaw).toLocaleString() : "Never";
+  box.textContent = `Total Items: ${total} • Storage Used: ${kb} KB • Last Backup: ${lastText} • Schema: medmind_v4`;
 }
 
 function updateDisplay() {
   syncLiteratureResearchOptions();
+  syncJournalSystemFilter();
   types.forEach(renderEntries);
   renderKanban();
   renderTasks();
@@ -1144,6 +1232,7 @@ types.forEach(t => {
   const f = document.getElementById(t + "Filter");
   if (f) f.addEventListener("change", () => renderEntries(t));
 });
+document.getElementById("journalSystemFilter")?.addEventListener("change", () => renderEntries("journal"));
 
 function searchPubMed() {
   const q = document.getElementById("pubmedQuery").value.trim();
@@ -1160,7 +1249,13 @@ function triggerDownload(blob, filename) {
 }
 
 function exportData() {
-  triggerDownload(new Blob([JSON.stringify({ app: "MedMind Lab", version: 4, data: database }, null, 2)], { type: "application/json" }), "medmind-v4-backup.json");
+  const now = new Date().toISOString();
+  localStorage.setItem(lastBackupKey, now);
+  triggerDownload(
+    new Blob([JSON.stringify({ app: "MedMind Lab", version: 4, exportedAt: now, data: database }, null, 2)], { type: "application/json" }),
+    "medmind-v4-backup.json"
+  );
+  updateBackupMeta();
 }
 
 function exportResearchCSV() {
