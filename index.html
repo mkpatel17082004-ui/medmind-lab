@@ -19,7 +19,6 @@
   --header-bg: #102a43;
   --nav-bg: #dcecf1;
   --primary: #087f8c;
-  --primary-hover: #066570;
   --secondary: #385a70;
   --danger: #a52c3a;
   --border: #9aafb9;
@@ -35,16 +34,13 @@ body.dark {
   --header-bg: #020617;
   --nav-bg: #172536;
   --primary: #14b8a6;
-  --primary-hover: #0d9488;
   --secondary: #475569;
   --danger: #dc2626;
   --border: #475569;
   --shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -58,29 +54,26 @@ body {
 header {
   background: var(--header-bg);
   color: white;
-  padding: 25px 15px;
+  padding: 24px 16px;
   text-align: center;
   position: relative;
 }
 
-header h1 {
-  margin: 0;
-}
+header h1 { margin: 0; }
 
-#themeToggle {
+.header-actions {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  background: rgba(255, 255, 255, 0.15);
-  padding: 8px 12px;
-  font-size: 14px;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .update-banner {
   background: #0d9488;
   color: white;
   padding: 10px 16px;
-  text-align: center;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -88,20 +81,13 @@ header h1 {
   gap: 10px;
 }
 
-.update-banner button {
-  background: #020617;
-  margin: 0;
-  padding: 6px 12px;
-  font-size: 14px;
-}
-
 nav {
   background: var(--nav-bg);
-  padding: 12px;
+  padding: 10px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 nav button.active {
@@ -113,16 +99,14 @@ button {
   background: var(--primary);
   color: white;
   border: none;
-  padding: 10px 15px;
+  padding: 10px 14px;
   border-radius: 8px;
   cursor: pointer;
-  margin: 4px;
-  font-size: 15px;
+  margin: 3px;
+  font-size: 14px;
 }
 
-button:hover {
-  opacity: 0.92;
-}
+button:hover { opacity: 0.92; }
 
 button:focus-visible,
 input:focus-visible,
@@ -132,14 +116,14 @@ select:focus-visible {
 }
 
 main {
-  max-width: 1050px;
+  max-width: 1120px;
   margin: auto;
   padding: 20px;
 }
 
 .card {
   background: var(--surface);
-  padding: 22px;
+  padding: 20px;
   margin-bottom: 18px;
   border-radius: 14px;
   box-shadow: var(--shadow);
@@ -148,7 +132,13 @@ main {
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 15px;
+  gap: 14px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
 }
 
 .toolbar {
@@ -158,12 +148,50 @@ main {
   margin-bottom: 10px;
 }
 
-@media (max-width: 600px) {
-  .toolbar {
-    grid-template-columns: 1fr;
-  }
-  #themeToggle {
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--surface-alt);
+  border-radius: 8px;
+  margin-top: 8px;
+}
+
+.task-row input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+}
+
+.task-done {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.kanban-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin: 12px 0 18px;
+}
+
+.kanban-col {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.kanban-col h4 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+@media (max-width: 650px) {
+  .toolbar { grid-template-columns: 1fr; }
+  .header-actions {
     position: static;
+    justify-content: center;
     margin-top: 10px;
   }
 }
@@ -171,8 +199,8 @@ main {
 input, textarea, select {
   display: block;
   width: 100%;
-  padding: 12px;
-  margin: 7px 0 15px;
+  padding: 11px;
+  margin: 6px 0 14px;
   border: 1px solid var(--border);
   border-radius: 7px;
   font: inherit;
@@ -180,15 +208,8 @@ input, textarea, select {
   color: var(--text);
 }
 
-textarea {
-  min-height: 100px;
-}
-
-label {
-  display: block;
-  font-weight: bold;
-  margin-top: 12px;
-}
+textarea { min-height: 95px; }
+label { display: block; font-weight: bold; margin-top: 10px; }
 
 .entry {
   background: var(--surface-alt);
@@ -199,39 +220,19 @@ label {
   overflow-wrap: anywhere;
 }
 
-.entry h3 {
-  margin-top: 0;
-  margin-bottom: 4px;
-}
+.entry h3 { margin: 0 0 4px; }
+.entry small { color: var(--muted); display: block; margin-bottom: 8px; }
+.entry p { white-space: pre-wrap; margin: 5px 0; }
+.entry a, .resource-link { color: var(--primary); font-weight: bold; }
 
-.entry small {
-  color: var(--muted);
-  display: block;
-  margin-bottom: 10px;
-}
-
-.entry p {
-  white-space: pre-wrap;
-  margin: 6px 0;
-}
-
-.entry a {
-  color: var(--primary);
-  font-weight: bold;
-  display: inline-block;
-  margin: 6px 0;
-}
-
-.field-label {
-  font-weight: bold;
-}
+.field-label { font-weight: bold; }
 
 .badge {
   display: inline-block;
   background: var(--primary);
   color: white;
   font-size: 12px;
-  padding: 3px 9px;
+  padding: 2px 9px;
   border-radius: 999px;
   margin-left: 8px;
   vertical-align: middle;
@@ -245,78 +246,70 @@ label {
   margin: 12px 0;
 }
 
-.hidden {
-  display: none;
+.lock-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--header-bg);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 999;
 }
 
-.danger {
-  background: var(--danger);
+.lock-card {
+  background: var(--surface);
+  color: var(--text);
+  max-width: 380px;
+  width: 100%;
+  padding: 24px;
+  border-radius: 14px;
+  text-align: center;
 }
 
-.secondary {
-  background: var(--secondary);
-}
+.hidden { display: none !important; }
+.danger { background: var(--danger); }
+.secondary { background: var(--secondary); }
 
 .stat-card {
   background: var(--surface-alt);
   border-radius: 10px;
-  padding: 16px;
+  padding: 14px;
   text-align: center;
   border: 1px solid var(--border);
 }
 
-.stat-card h2 {
-  margin: 8px 0 0;
-  font-size: 32px;
-  color: var(--primary);
-}
+.stat-card h2 { margin: 6px 0 0; font-size: 30px; color: var(--primary); }
 
 footer {
   text-align: center;
-  padding: 25px;
+  padding: 24px;
   color: var(--muted);
 }
 
 @media print {
-  body, body.dark {
-    background: white;
-    color: black;
-  }
-
-  header,
-  nav,
-  footer,
-  .update-banner,
-  button,
-  input,
-  textarea,
-  select,
-  form,
-  .toolbar {
+  body, body.dark { background: white; color: black; }
+  header, nav, footer, .update-banner, .lock-overlay, button, input, textarea, select, form, .toolbar, .no-print {
     display: none !important;
   }
-
-  .card {
-    box-shadow: none;
-    border: 1px solid #cccccc;
-    background: white;
-  }
-
-  .entry {
-    background: white;
-    border: 1px solid #cccccc;
-    break-inside: avoid;
-  }
-
-  main {
-    max-width: 100%;
-    padding: 0;
-  }
+  .card, .entry { box-shadow: none; border: 1px solid #ccc; background: white; break-inside: avoid; }
+  main { max-width: 100%; padding: 0; }
 }
 </style>
 </head>
 
 <body>
+
+<div id="lockOverlay" class="lock-overlay hidden">
+  <div class="lock-card">
+    <h2>🔒 MedMind PIN Lock</h2>
+    <p>Light client-side privacy lock (not medical-grade security).</p>
+    <input type="password" id="unlockPin" inputmode="numeric" placeholder="Enter PIN">
+    <button type="button" onclick="unlockApp()">Unlock</button>
+    <button type="button" class="secondary" onclick="disablePinLock()">Reset / Disable PIN</button>
+  </div>
+</div>
 
 <div id="updateBanner" class="update-banner hidden" role="status">
   <span>A new version of MedMind Lab is ready.</span>
@@ -325,160 +318,126 @@ footer {
 
 <header>
   <h1>🧠 MedMind Lab</h1>
-  <p>Your Medical Research &amp; Innovation Workspace</p>
-  <button id="themeToggle" type="button" onclick="toggleTheme()">🌙 Dark Mode</button>
+  <p>Command Center • Knowledge Base • Research • Creative Studio • Profile</p>
+  <div class="header-actions">
+    <button type="button" onclick="setPinLock()">🔒 PIN</button>
+    <button id="themeToggle" type="button" onclick="toggleTheme()">🌙 Dark Mode</button>
+  </div>
 </header>
 
 <nav>
-  <button type="button" data-page="home" onclick="showPage('home')">Home</button>
+  <button type="button" data-page="home" onclick="showPage('home')">Command Center</button>
   <button type="button" data-page="dashboard" onclick="showPage('dashboard')">Dashboard</button>
-  <button type="button" data-page="research" onclick="showPage('research')">Research</button>
-  <button type="button" data-page="journal" onclick="showPage('journal')">Journal</button>
+  <button type="button" data-page="journal" onclick="showPage('journal')">Knowledge Base</button>
+  <button type="button" data-page="research" onclick="showPage('research')">Research Hub</button>
   <button type="button" data-page="literature" onclick="showPage('literature')">Literature</button>
-  <button type="button" data-page="innovation" onclick="showPage('innovation')">Innovation</button>
+  <button type="button" data-page="creative" onclick="showPage('creative')">Creative Studio</button>
+  <button type="button" data-page="profile" onclick="showPage('profile')">Profile &amp; CV</button>
   <button type="button" data-page="backup" onclick="showPage('backup')">Backup</button>
 </nav>
 
 <main>
 
+<!-- 1. DAILY COMMAND CENTER -->
 <section id="home">
-  <div class="card">
-    <h2>Welcome to MedMind Lab</h2>
-    <p>
-      Explore medical knowledge, develop research questions, record discoveries,
-      and create innovative healthcare solutions.
-    </p>
-    <button type="button" onclick="showPage('dashboard')">Open Dashboard</button>
+  <div class="grid-2">
+    <div class="card">
+      <h2>⚡ Quick-Capture Scratchpad</h2>
+      <p>Capture clinical pearls, rotation reminders, or ideas before they slip away.</p>
+      <textarea id="scratchpad" placeholder="Jot down a pearl, question, or draft..."></textarea>
+      <button type="button" onclick="saveScratchpad()">Save Draft</button>
+      <button type="button" class="secondary" onclick="sendScratchpadTo('journal')">Send to Journal</button>
+      <button type="button" class="secondary" onclick="sendScratchpadTo('research')">Send to Research</button>
+    </div>
+
+    <div class="card">
+      <h2>🩺 Daily Task &amp; Rotation Tracker</h2>
+      <div class="toolbar">
+        <input id="taskInput" placeholder="e.g. Ward rounds notes / 40 UWorld Qs">
+        <input id="taskTag" placeholder="Rotation / Block">
+      </div>
+      <button type="button" onclick="addTask()">Add Task</button>
+      <div id="taskList"></div>
+    </div>
   </div>
 
-  <div class="grid">
-    <div class="card">
-      <h3>🔬 Research Question Builder</h3>
-      <p>Create research questions using PICO or PECO.</p>
-      <button type="button" onclick="showPage('research')">Explore</button>
-    </div>
-
-    <div class="card">
-      <h3>📓 Discovery Journal</h3>
-      <p>Organise your medical learning and discoveries.</p>
-      <button type="button" onclick="showPage('journal')">Explore</button>
-    </div>
-
-    <div class="card">
-      <h3>📚 Literature Explorer</h3>
-      <p>Search PubMed, save references, and link them to research questions.</p>
-      <button type="button" onclick="showPage('literature')">Explore</button>
-    </div>
-
-    <div class="card">
-      <h3>💡 Innovation Studio</h3>
-      <p>Develop and organise healthcare innovation ideas.</p>
-      <button type="button" onclick="showPage('innovation')">Explore</button>
+  <div class="card">
+    <h3>📚 Spaced-Repetition &amp; Exam Hub</h3>
+    <div class="grid">
+      <div class="stat-card">
+        <strong>PubMed</strong><br>
+        <a class="resource-link" href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener noreferrer">Open Search ↗</a>
+      </div>
+      <div class="stat-card">
+        <strong>StatPearls / Bookshelf</strong><br>
+        <a class="resource-link" href="https://www.ncbi.nlm.nih.gov/books/NBK430685/" target="_blank" rel="noopener noreferrer">NCBI Bookshelf ↗</a>
+      </div>
+      <div class="stat-card">
+        <strong>Cochrane Library</strong><br>
+        <a class="resource-link" href="https://www.cochranelibrary.com/" target="_blank" rel="noopener noreferrer">Evidence Reviews ↗</a>
+      </div>
+      <div class="stat-card">
+        <strong>WHO Guidelines</strong><br>
+        <a class="resource-link" href="https://www.who.int/publications/guidelines" target="_blank" rel="noopener noreferrer">Publications ↗</a>
+      </div>
     </div>
   </div>
 </section>
 
+<!-- DASHBOARD -->
 <section id="dashboard" class="hidden">
   <div class="card">
-    <h2>📊 My Dashboard</h2>
-    <p>Track your MedMind Lab progress.</p>
+    <h2>📊 Workspace Overview</h2>
     <div id="dashboardStats" class="grid"></div>
   </div>
-
-  <div class="grid">
+  <div class="grid-2">
     <div class="card">
       <h3>Journal by Category</h3>
       <div id="journalBreakdown"></div>
     </div>
     <div class="card">
-      <h3>Innovations by Status</h3>
-      <div id="innovationBreakdown"></div>
+      <h3>Research Pipeline Stages</h3>
+      <div id="researchBreakdown"></div>
     </div>
   </div>
 </section>
 
-<section id="research" class="hidden">
-  <div class="card">
-    <h2>🔬 Research Question Builder</h2>
-
-    <form id="researchForm">
-      <input type="hidden" name="editId">
-
-      <label>Research Title</label>
-      <input name="title" required>
-
-      <label>Research Framework</label>
-      <select name="framework" id="framework">
-        <option value="PICO">PICO</option>
-        <option value="PECO">PECO</option>
-      </select>
-
-      <label>Population</label>
-      <input name="population" required>
-
-      <label id="factorLabel">Intervention</label>
-      <input name="factor" required>
-
-      <label>Comparison</label>
-      <input name="comparison" required>
-
-      <label>Outcome</label>
-      <input name="outcome" required>
-
-      <label>Study Design</label>
-      <input name="design" placeholder="e.g. Randomised controlled trial">
-
-      <label>Research Hypothesis / Notes</label>
-      <textarea name="notes"></textarea>
-
-      <button type="submit">Save Research Question</button>
-      <button type="reset" class="secondary">Clear</button>
-      <button type="button" class="secondary" onclick="window.print()">Print List</button>
-    </form>
-
-    <h3>Saved Research Questions</h3>
-    <input id="researchSearch" placeholder="Search research questions...">
-    <div id="researchList"></div>
-  </div>
-</section>
-
+<!-- 2. MEDICAL KNOWLEDGE BASE -->
 <section id="journal" class="hidden">
   <div class="card">
-    <h2>📓 Discovery Journal</h2>
-
+    <h2>📓 Medical Knowledge Base (Digital Garden)</h2>
     <form id="journalForm">
       <input type="hidden" name="editId">
-
       <label>Entry Title</label>
       <input name="title" required>
-
       <label>Category</label>
       <select name="category">
         <option>Clinical Learning</option>
         <option>Research Discovery</option>
+        <option>Case Log / Pearl</option>
         <option>Medical Innovation</option>
         <option>Questions for Further Study</option>
         <option>Personal Reflection</option>
       </select>
-
+      <label>Organ System / Topic</label>
+      <input name="system" placeholder="e.g. Cardiology, Neurology, Nephrology">
       <label>Tags</label>
-      <input name="tags" placeholder="e.g. diabetes, cardiology">
-
-      <label>Discovery Notes</label>
+      <input name="tags" placeholder="e.g. diabetes, ECG, triage">
+      <label>Notes (Anonymized)</label>
       <textarea name="notes" required></textarea>
-
-      <button type="submit">Save Journal Entry</button>
+      <button type="submit">Save Note</button>
       <button type="reset" class="secondary">Clear</button>
-      <button type="button" class="secondary" onclick="window.print()">Print List</button>
+      <button type="button" class="secondary" onclick="window.print()">Print</button>
     </form>
 
-    <h3>Saved Journal Entries</h3>
+    <h3>Saved Notes</h3>
     <div class="toolbar">
-      <input id="journalSearch" placeholder="Search journal...">
+      <input id="journalSearch" placeholder="Search knowledge base...">
       <select id="journalFilter">
         <option value="">All Categories</option>
         <option>Clinical Learning</option>
         <option>Research Discovery</option>
+        <option>Case Log / Pearl</option>
         <option>Medical Innovation</option>
         <option>Questions for Further Study</option>
         <option>Personal Reflection</option>
@@ -486,47 +445,102 @@ footer {
     </div>
     <div id="journalList"></div>
   </div>
+
+  <div class="card">
+    <h3>🧭 Curated Resource Directory</h3>
+    <p>
+      <a class="resource-link" href="https://www.mdcalc.com/" target="_blank" rel="noopener noreferrer">MDCalc Calculators ↗</a> •
+      <a class="resource-link" href="https://litfl.com/" target="_blank" rel="noopener noreferrer">LITFL Clinical Pearls ↗</a> •
+      <a class="resource-link" href="https://radiopaedia.org/" target="_blank" rel="noopener noreferrer">Radiopaedia ↗</a>
+    </p>
+  </div>
 </section>
 
+<!-- 3. RESEARCH & ACADEMIC HUB -->
+<section id="research" class="hidden">
+  <div class="card">
+    <h2>🔬 Research &amp; Academic Hub</h2>
+    <div id="kanbanBoard" class="kanban-grid"></div>
+
+    <form id="researchForm">
+      <input type="hidden" name="editId">
+      <label>Research / Project Title</label>
+      <input name="title" required>
+      <label>Pipeline Stage</label>
+      <select name="stage">
+        <option>Idea</option>
+        <option>Literature Review</option>
+        <option>Data Collection</option>
+        <option>Drafting</option>
+        <option>Submitted</option>
+      </select>
+      <label>Framework</label>
+      <select name="framework" id="framework">
+        <option value="PICO">PICO</option>
+        <option value="PECO">PECO</option>
+      </select>
+      <label>Population</label>
+      <input name="population" required>
+      <label id="factorLabel">Intervention</label>
+      <input name="factor" required>
+      <label>Comparison</label>
+      <input name="comparison" required>
+      <label>Outcome</label>
+      <input name="outcome" required>
+      <label>Study Design / Venue</label>
+      <input name="design" placeholder="e.g. RCT, systematic review, poster abstract">
+      <label>Notes / Publication Status</label>
+      <textarea name="notes"></textarea>
+      <button type="submit">Save Research Item</button>
+      <button type="reset" class="secondary">Clear</button>
+      <button type="button" class="secondary" onclick="exportResearchCSV()">Export CSV</button>
+    </form>
+
+    <h3>Saved Research &amp; Publications</h3>
+    <div class="toolbar">
+      <input id="researchSearch" placeholder="Search research...">
+      <select id="researchFilter">
+        <option value="">All Stages</option>
+        <option>Idea</option>
+        <option>Literature Review</option>
+        <option>Data Collection</option>
+        <option>Drafting</option>
+        <option>Submitted</option>
+      </select>
+    </div>
+    <div id="researchList"></div>
+  </div>
+</section>
+
+<!-- LITERATURE VAULT -->
 <section id="literature" class="hidden">
   <div class="card">
-    <h2>📚 Literature Explorer</h2>
-    <p>Search biomedical research using PubMed.</p>
-
-    <label>Search Keywords</label>
+    <h2>📚 Literature &amp; Reference Vault</h2>
+    <label>Search PubMed</label>
     <input id="pubmedQuery" placeholder="e.g. type 2 diabetes exercise">
     <button type="button" onclick="searchPubMed()">Search PubMed</button>
 
-    <h3>Save an Article Reference</h3>
-
     <form id="literatureForm">
       <input type="hidden" name="editId">
-
       <label>Article Title</label>
       <input name="title" required>
-
-      <label>Linked Research Question (Optional)</label>
+      <label>Linked Research Question</label>
       <select name="researchId" id="literatureResearchSelect">
         <option value="">None</option>
       </select>
-
       <label>PMID</label>
       <input name="pmid" inputmode="numeric" pattern="[0-9]*">
-
-      <label>Author / Journal / Year</label>
+      <label>Citation</label>
       <input name="citation">
-
       <label>Reading Notes</label>
       <textarea name="notes"></textarea>
-
-      <button type="submit">Save Article</button>
+      <button type="submit">Save Reference</button>
       <button type="reset" class="secondary">Clear</button>
-      <button type="button" class="secondary" onclick="window.print()">Print List</button>
     </form>
 
-    <h3>Saved Literature</h3>
+    <h3>Saved References</h3>
     <div class="toolbar">
-      <input id="literatureSearch" placeholder="Search saved articles...">
+      <input id="literatureSearch" placeholder="Search literature...">
       <select id="literatureFilter">
         <option value="">All Research Links</option>
       </select>
@@ -535,120 +549,130 @@ footer {
   </div>
 </section>
 
-<section id="innovation" class="hidden">
+<!-- 4. CREATIVE STUDIO & REFLECTION -->
+<section id="creative" class="hidden">
   <div class="card">
-    <h2>💡 Innovation Studio</h2>
-
-    <form id="innovationForm">
+    <h2>🎨 Creative Studio &amp; Reflection Space</h2>
+    <p>Keep essays, side projects, and external portfolio links (Behance, Flickr, SoundCloud, GitHub) here.</p>
+    <form id="creativeForm">
       <input type="hidden" name="editId">
-
-      <label>Innovation Title</label>
+      <label>Title</label>
       <input name="title" required>
-
-      <label>Healthcare Problem</label>
-      <textarea name="problem" required></textarea>
-
-      <label>Who Is Affected?</label>
-      <textarea name="audience"></textarea>
-
-      <label>Proposed Solution</label>
-      <textarea name="solution" required></textarea>
-
-      <label>Feasibility, Safety and Ethics</label>
-      <textarea name="feasibility"></textarea>
-
-      <label>Next Development Step</label>
-      <textarea name="next"></textarea>
-
-      <label>Project Status</label>
-      <select name="status">
-        <option>Idea</option>
-        <option>Researching</option>
-        <option>Prototype Planning</option>
-        <option>Testing</option>
+      <label>Type</label>
+      <select name="category">
+        <option>Essay / Medical Humanities</option>
+        <option>Creative Portfolio</option>
+        <option>Side Project</option>
+        <option>Book / Ethics Reflection</option>
       </select>
-
-      <button type="submit">Save Innovation</button>
+      <label>External Link (Portfolio / Audio / Repo)</label>
+      <input name="link" type="url" placeholder="https://...">
+      <label>Notes / Draft</label>
+      <textarea name="notes" required></textarea>
+      <button type="submit">Save Creative Item</button>
       <button type="reset" class="secondary">Clear</button>
-      <button type="button" class="secondary" onclick="window.print()">Print List</button>
     </form>
 
-    <h3>Saved Innovations</h3>
+    <h3>Saved Creative Works</h3>
     <div class="toolbar">
-      <input id="innovationSearch" placeholder="Search innovation ideas...">
-      <select id="innovationFilter">
-        <option value="">All Statuses</option>
-        <option>Idea</option>
-        <option>Researching</option>
-        <option>Prototype Planning</option>
-        <option>Testing</option>
+      <input id="creativeSearch" placeholder="Search creative items...">
+      <select id="creativeFilter">
+        <option value="">All Types</option>
+        <option>Essay / Medical Humanities</option>
+        <option>Creative Portfolio</option>
+        <option>Side Project</option>
+        <option>Book / Ethics Reflection</option>
       </select>
     </div>
-    <div id="innovationList"></div>
+    <div id="creativeList"></div>
   </div>
 </section>
 
+<!-- 5. PROFESSIONAL PROFILE & CV -->
+<section id="profile" class="hidden">
+  <div class="card">
+    <h2>👤 Professional Profile &amp; Dynamic CV</h2>
+    <button type="button" class="no-print" onclick="window.print()">Print / Save CV as PDF</button>
+
+    <div class="grid-2 no-print" style="margin-top:12px;">
+      <div>
+        <label>Name &amp; Credentials</label>
+        <input id="profileName" placeholder="e.g. Dr. / Student Name, MBBS">
+        <label>Academic Focus &amp; Bio</label>
+        <textarea id="profileBio" placeholder="Current year, clinical interests, research goals..."></textarea>
+        <label>Contact Email (for mailto button)</label>
+        <input id="profileEmail" type="email" placeholder="you@example.com">
+        <button type="button" onclick="saveProfile()">Save Profile</button>
+      </div>
+      <div>
+        <label>Add Timeline Item (Education / Leadership / Award)</label>
+        <input id="cvYear" placeholder="e.g. 2025–Present">
+        <input id="cvRole" placeholder="e.g. Research Lead — Cardiology Interest Group">
+        <textarea id="cvDetail" placeholder="Key highlight or outcome..."></textarea>
+        <button type="button" onclick="addCvItem()">Add to Timeline</button>
+      </div>
+    </div>
+
+    <div class="meta-box" style="margin-top:16px;">
+      <h3 id="cvDisplayName">MedMind Member</h3>
+      <p id="cvDisplayBio">Add your bio and academic focus above.</p>
+      <a id="cvMailLink" class="resource-link hidden" href="#">Collaborate via Email ↗</a>
+    </div>
+
+    <h3>Timeline</h3>
+    <div id="cvTimeline"></div>
+  </div>
+</section>
+
+<!-- BACKUP -->
 <section id="backup" class="hidden">
   <div class="card">
-    <h2>💾 Data Backup</h2>
-    <p>
-      Your entries are stored locally in your browser.
-      Download backups regularly.
-    </p>
-
+    <h2>💾 Data Backup &amp; Portability</h2>
     <div id="backupMeta" class="meta-box"></div>
-
     <button type="button" onclick="exportData()">Download JSON Backup</button>
-    <button type="button" onclick="exportResearchCSV()">Export Research Questions (CSV)</button>
-
-    <label>Restore Backup</label>
+    <button type="button" onclick="exportResearchCSV()">Export Research CSV</button>
+    <label>Restore JSON Backup</label>
     <input type="file" id="backupFile" accept=".json,application/json">
-
-    <button type="button" onclick="importData()" class="secondary">Restore Backup</button>
-
-    <p>⚠️ Restoring a backup replaces your current entries.</p>
+    <button type="button" class="secondary" onclick="importData()">Restore Backup</button>
   </div>
 </section>
 
 </main>
 
 <footer>
-  MedMind Lab | Learn • Research • Innovate
-  <p>Personal learning prototype. Not for clinical records.</p>
+  MedMind Lab v4 • Personal learning prototype. Not for clinical records.
 </footer>
 
 <script>
-const types = ["research", "journal", "literature", "innovation"];
-const storageKey = "medmind_v3";
+const types = ["research", "journal", "literature", "creative"];
+const storageKey = "medmind_v4";
+const legacyKey = "medmind_v3";
 const themeKey = "medmind_theme";
+const pinKey = "medmind_pin_hash";
 
 const fieldLabels = {
+  stage: "Pipeline Stage",
   framework: "Framework",
   population: "Population",
   factor: "Intervention / Exposure",
   comparison: "Comparison",
   outcome: "Outcome",
-  design: "Study Design",
+  design: "Design / Venue",
   question: "Generated Question",
   category: "Category",
+  system: "Organ System",
   tags: "Tags",
   researchId: "Linked Research",
   pmid: "PMID",
   citation: "Citation",
-  problem: "Healthcare Problem",
-  audience: "Who Is Affected",
-  solution: "Proposed Solution",
-  feasibility: "Feasibility, Safety & Ethics",
-  next: "Next Step",
-  status: "Status",
+  link: "Link",
   notes: "Notes"
 };
 
 function applyTheme(theme) {
   const isDark = theme === "dark";
   document.body.classList.toggle("dark", isDark);
-  const toggle = document.getElementById("themeToggle");
-  if (toggle) toggle.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
+  document.getElementById("themeToggle").textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
 }
 
 function toggleTheme() {
@@ -656,15 +680,22 @@ function toggleTheme() {
   localStorage.setItem(themeKey, next);
   applyTheme(next);
 }
-
 applyTheme(localStorage.getItem(themeKey) || "light");
 
 function emptyData() {
-  return { research: [], journal: [], literature: [], innovation: [] };
+  return {
+    research: [],
+    journal: [],
+    literature: [],
+    creative: [],
+    tasks: [],
+    scratchpad: "",
+    profile: { name: "", bio: "", email: "", timeline: [] }
+  };
 }
 
 function validData(data) {
-  return data && types.every(type => Array.isArray(data[type]));
+  return data && types.every(t => Array.isArray(data[t]));
 }
 
 function makeId() {
@@ -673,34 +704,23 @@ function makeId() {
 
 function loadData() {
   try {
-    const saved = localStorage.getItem(storageKey);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (validData(parsed)) return parsed;
-    }
-  } catch (error) {
-    console.error(error);
-  }
-
-  const data = emptyData();
-  ["research", "journal", "innovation"].forEach(type => {
-    try {
-      const old = JSON.parse(localStorage.getItem("medmind_" + type) || "[]");
-      if (Array.isArray(old)) {
-        data[type] = old
-          .filter(item => typeof item === "string")
-          .map(item => ({
-            id: makeId(),
-            title: item.split("\n")[0],
-            notes: item,
-            created: new Date().toISOString()
-          }));
+    const raw = localStorage.getItem(storageKey);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (validData(parsed)) {
+        return { ...emptyData(), ...parsed, profile: { ...emptyData().profile, ...(parsed.profile || {}) } };
       }
-    } catch (error) {
-      console.error(error);
     }
-  });
-  return data;
+  } catch (e) { console.error(e); }
+
+  const migrated = emptyData();
+  try {
+    const old = JSON.parse(localStorage.getItem(legacyKey) || "null");
+    if (old && validData(old)) {
+      types.forEach(t => { migrated[t] = old[t]; });
+    }
+  } catch (e) { console.error(e); }
+  return migrated;
 }
 
 let database = loadData();
@@ -709,434 +729,457 @@ function saveDatabase() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(database));
     return true;
-  } catch (error) {
+  } catch (e) {
     alert("Unable to save. Check browser storage.");
     return false;
   }
 }
 
-function getResearchTitle(researchId) {
-  if (!researchId) return "";
-  const match = database.research.find(r => r.id === researchId);
-  return match ? (match.title || "Untitled Research") : "Linked Question Removed";
+/* Light PIN lock (client-side only) */
+async function hashPin(pin) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pin));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function setPinLock() {
+  const pin = prompt("Set a 4+ digit PIN (cancel to keep unchanged):");
+  if (!pin || pin.length < 4) return;
+  localStorage.setItem(pinKey, await hashPin(pin));
+  alert("PIN lock enabled for this browser.");
+}
+
+async function unlockApp() {
+  const pin = document.getElementById("unlockPin").value;
+  if (await hashPin(pin) === localStorage.getItem(pinKey)) {
+    document.getElementById("lockOverlay").classList.add("hidden");
+    document.getElementById("unlockPin").value = "";
+  } else {
+    alert("Incorrect PIN.");
+  }
+}
+
+function disablePinLock() {
+  if (!confirm("Remove PIN lock?")) return;
+  localStorage.removeItem(pinKey);
+  document.getElementById("lockOverlay").classList.add("hidden");
+}
+
+if (localStorage.getItem(pinKey)) {
+  document.getElementById("lockOverlay").classList.remove("hidden");
+}
+
+/* Tasks & Scratchpad */
+function addTask() {
+  const input = document.getElementById("taskInput");
+  const tag = document.getElementById("taskTag");
+  const text = input.value.trim();
+  if (!text) return;
+  database.tasks.unshift({ id: makeId(), text, tag: tag.value.trim(), done: false });
+  input.value = "";
+  tag.value = "";
+  saveDatabase();
+  renderTasks();
+}
+
+function renderTasks() {
+  const list = document.getElementById("taskList");
+  list.replaceChildren();
+  if (!database.tasks.length) {
+    list.textContent = "No tasks yet.";
+    return;
+  }
+  database.tasks.forEach(task => {
+    const row = document.createElement("div");
+    row.className = "task-row";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = !!task.done;
+    cb.onchange = () => { task.done = cb.checked; saveDatabase(); renderTasks(); };
+
+    const span = document.createElement("span");
+    span.textContent = task.text + (task.tag ? ` [${task.tag}]` : "");
+    if (task.done) span.className = "task-done";
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "danger";
+    del.textContent = "×";
+    del.onclick = () => {
+      database.tasks = database.tasks.filter(t => t.id !== task.id);
+      saveDatabase();
+      renderTasks();
+    };
+    row.append(cb, span, del);
+    list.appendChild(row);
+  });
+}
+
+function saveScratchpad() {
+  database.scratchpad = document.getElementById("scratchpad").value;
+  saveDatabase();
+  alert("Scratchpad saved.");
+}
+
+function sendScratchpadTo(target) {
+  const text = document.getElementById("scratchpad").value.trim();
+  if (!text) return alert("Scratchpad is empty.");
+  const firstLine = text.split("\n")[0].slice(0, 80);
+  if (target === "journal") {
+    database.journal.unshift({
+      id: makeId(), title: firstLine, category: "Case Log / Pearl",
+      system: "", tags: "scratchpad", notes: text, created: new Date().toISOString()
+    });
+  } else {
+    database.research.unshift({
+      id: makeId(), title: firstLine, stage: "Idea", framework: "PICO",
+      population: "TBD", factor: "TBD", comparison: "TBD", outcome: "TBD",
+      design: "", notes: text, created: new Date().toISOString()
+    });
+  }
+  saveDatabase();
+  showPage(target);
+}
+
+/* Profile & CV */
+function saveProfile() {
+  database.profile.name = document.getElementById("profileName").value.trim();
+  database.profile.bio = document.getElementById("profileBio").value.trim();
+  database.profile.email = document.getElementById("profileEmail").value.trim();
+  saveDatabase();
+  renderProfile();
+}
+
+function addCvItem() {
+  const year = document.getElementById("cvYear").value.trim();
+  const role = document.getElementById("cvRole").value.trim();
+  const detail = document.getElementById("cvDetail").value.trim();
+  if (!role) return;
+  database.profile.timeline.unshift({ id: makeId(), year, role, detail });
+  document.getElementById("cvYear").value = "";
+  document.getElementById("cvRole").value = "";
+  document.getElementById("cvDetail").value = "";
+  saveDatabase();
+  renderProfile();
+}
+
+function renderProfile() {
+  const p = database.profile;
+  document.getElementById("profileName").value = p.name || "";
+  document.getElementById("profileBio").value = p.bio || "";
+  document.getElementById("profileEmail").value = p.email || "";
+  document.getElementById("cvDisplayName").textContent = p.name || "MedMind Member";
+  document.getElementById("cvDisplayBio").textContent = p.bio || "Add your bio and academic focus above.";
+  const mail = document.getElementById("cvMailLink");
+  if (p.email) {
+    mail.href = "mailto:" + encodeURIComponent(p.email) + "?subject=" + encodeURIComponent("MedMind Lab Collaboration");
+    mail.classList.remove("hidden");
+  } else {
+    mail.classList.add("hidden");
+  }
+
+  const tl = document.getElementById("cvTimeline");
+  tl.replaceChildren();
+  (p.timeline || []).forEach(item => {
+    const card = document.createElement("div");
+    card.className = "entry";
+    const h = document.createElement("h3");
+    h.textContent = item.role + (item.year ? ` (${item.year})` : "");
+    const d = document.createElement("p");
+    d.textContent = item.detail || "";
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "danger";
+    del.textContent = "Remove";
+    del.onclick = () => {
+      database.profile.timeline = database.profile.timeline.filter(x => x.id !== item.id);
+      saveDatabase();
+      renderProfile();
+    };
+    card.append(h, d, del);
+    tl.appendChild(card);
+  });
+}
+
+/* Core CRUD + Kanban */
+function getResearchTitle(id) {
+  const r = database.research.find(x => x.id === id);
+  return r ? (r.title || "Untitled Research") : "Linked Question Removed";
 }
 
 function syncLiteratureResearchOptions() {
-  const select = document.getElementById("literatureResearchSelect");
-  const filter = document.getElementById("literatureFilter");
-  const currentSelect = select.value;
-  const currentFilter = filter.value;
-
-  select.replaceChildren();
-  const noneOpt = document.createElement("option");
-  noneOpt.value = "";
-  noneOpt.textContent = "None";
-  select.appendChild(noneOpt);
-
-  filter.replaceChildren();
-  const allOpt = document.createElement("option");
-  allOpt.value = "";
-  allOpt.textContent = "All Research Links";
-  filter.appendChild(allOpt);
-
-  const unlinkedOpt = document.createElement("option");
-  unlinkedOpt.value = "__unlinked__";
-  unlinkedOpt.textContent = "Unlinked Articles";
-  filter.appendChild(unlinkedOpt);
-
-  database.research.forEach(item => {
-    const opt1 = document.createElement("option");
-    opt1.value = item.id;
-    opt1.textContent = item.title || "Untitled Research";
-    select.appendChild(opt1);
-
-    const opt2 = document.createElement("option");
-    opt2.value = item.id;
-    opt2.textContent = "Linked: " + (item.title || "Untitled Research");
-    filter.appendChild(opt2);
+  const sel = document.getElementById("literatureResearchSelect");
+  const flt = document.getElementById("literatureFilter");
+  const curSel = sel.value, curFlt = flt.value;
+  sel.replaceChildren(new Option("None", ""));
+  flt.replaceChildren(new Option("All Research Links", ""), new Option("Unlinked Articles", "__unlinked__"));
+  database.research.forEach(r => {
+    sel.add(new Option(r.title || "Untitled Research", r.id));
+    flt.add(new Option("Linked: " + (r.title || "Untitled Research"), r.id));
   });
-
-  if ([...select.options].some(o => o.value === currentSelect)) select.value = currentSelect;
-  if ([...filter.options].some(o => o.value === currentFilter)) filter.value = currentFilter;
+  if ([...sel.options].some(o => o.value === curSel)) sel.value = curSel;
+  if ([...flt.options].some(o => o.value === curFlt)) flt.value = curFlt;
 }
 
 function showPage(page) {
-  document.querySelectorAll("main section").forEach(section => {
-    section.classList.toggle("hidden", section.id !== page);
-  });
-  document.querySelectorAll("nav button").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === page);
-  });
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("hidden", s.id !== page));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.page === page));
   updateDisplay();
   window.scrollTo(0, 0);
 }
 
-function formValues(form) {
-  return Object.fromEntries(
-    [...new FormData(form)].map(([key, value]) => [key, String(value).trim()])
-  );
-}
-
-function researchQuestion(entry) {
-  return "Among " + entry.population +
-    ", does " + entry.factor +
-    " compared with " + entry.comparison +
-    " affect " + entry.outcome + "?";
-}
-
 function updateFramework() {
-  const framework = document.getElementById("framework").value;
-  document.getElementById("factorLabel").textContent =
-    framework === "PECO" ? "Exposure" : "Intervention";
-}
-
-function clearEditState(form, type) {
-  if (form.elements.editId) form.elements.editId.value = "";
-  if (type === "research") setTimeout(updateFramework, 0);
+  const fw = document.getElementById("framework").value;
+  document.getElementById("factorLabel").textContent = fw === "PECO" ? "Exposure" : "Intervention";
 }
 
 function setupForm(type) {
   const form = document.getElementById(type + "Form");
-  form.addEventListener("reset", () => clearEditState(form, type));
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    const entry = formValues(form);
+  form.addEventListener("reset", () => {
+    if (form.elements.editId) form.elements.editId.value = "";
+    if (type === "research") setTimeout(updateFramework, 0);
+  });
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const entry = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, String(v).trim()]));
     const editId = entry.editId;
     delete entry.editId;
-
-    const existing = database[type].find(item => item.id === editId);
+    const existing = database[type].find(x => x.id === editId);
     entry.id = existing ? existing.id : makeId();
     entry.created = existing ? existing.created : new Date().toISOString();
     entry.updated = new Date().toISOString();
-
-    if (type === "research") entry.question = researchQuestion(entry);
-
-    const previous = database[type];
-    database[type] = existing
-      ? previous.map(item => (item.id === editId ? entry : item))
-      : [entry, ...previous];
-
-    if (!saveDatabase()) {
-      database[type] = previous;
-      return;
+    if (type === "research") {
+      entry.question = `Among ${entry.population}, does ${entry.factor} compared with ${entry.comparison} affect ${entry.outcome}?`;
     }
-
+    const prev = database[type];
+    database[type] = existing ? prev.map(x => x.id === editId ? entry : x) : [entry, ...prev];
+    if (!saveDatabase()) { database[type] = prev; return; }
     form.reset();
-    clearEditState(form, type);
     updateDisplay();
-    alert("Saved successfully!");
+    alert("Saved!");
   });
 }
-
 types.forEach(setupForm);
 document.getElementById("framework").addEventListener("change", updateFramework);
 
-function addText(parent, tag, text) {
-  const element = document.createElement(tag);
-  element.textContent = String(text || "");
-  parent.appendChild(element);
-  return element;
-}
-
-function addLabeledField(parent, label, value) {
-  const p = document.createElement("p");
-  const strong = document.createElement("span");
-  strong.className = "field-label";
-  strong.textContent = label + ": ";
-  p.appendChild(strong);
-  p.appendChild(document.createTextNode(String(value)));
-  parent.appendChild(p);
-}
-
-function matchesSearch(entry, query) {
-  if (!query) return true;
-  return Object.entries(entry).some(([key, value]) => {
-    if (["id", "created", "updated"].includes(key)) return false;
-    return String(value || "").toLowerCase().includes(query);
+function renderKanban() {
+  const stages = ["Idea", "Literature Review", "Data Collection", "Drafting", "Submitted"];
+  const board = document.getElementById("kanbanBoard");
+  board.replaceChildren();
+  stages.forEach(stage => {
+    const col = document.createElement("div");
+    col.className = "kanban-col";
+    const h = document.createElement("h4");
+    const items = database.research.filter(r => (r.stage || "Idea") === stage);
+    h.textContent = `${stage} (${items.length})`;
+    col.appendChild(h);
+    items.slice(0, 4).forEach(r => {
+      const p = document.createElement("p");
+      p.style.margin = "4px 0";
+      p.style.fontSize = "13px";
+      p.textContent = "• " + (r.title || "Untitled");
+      col.appendChild(p);
+    });
+    board.appendChild(col);
   });
-}
-
-function toMarkdown(type, entry) {
-  const lines = [`# ${entry.title || "Untitled"}`];
-  Object.entries(entry).forEach(([key, value]) => {
-    if (["id", "title", "created", "updated"].includes(key) || !value) return;
-    const label = (type === "research" && key === "factor")
-      ? (entry.framework === "PECO" ? "Exposure" : "Intervention")
-      : (fieldLabels[key] || key);
-    const val = (type === "literature" && key === "researchId") ? getResearchTitle(value) : value;
-    lines.push(`- **${label}:** ${val}`);
-  });
-  return lines.join("\n");
-}
-
-async function copyMarkdown(type, entry) {
-  const md = toMarkdown(type, entry);
-  try {
-    await navigator.clipboard.writeText(md);
-    alert("Copied Markdown summary!");
-  } catch {
-    prompt("Copy Markdown:", md);
-  }
 }
 
 function renderEntries(type) {
   const container = document.getElementById(type + "List");
-  const search = document.getElementById(type + "Search").value.trim().toLowerCase();
-  const filterEl = document.getElementById(type + "Filter");
-  const filterValue = filterEl ? filterEl.value : "";
-
+  const q = document.getElementById(type + "Search").value.trim().toLowerCase();
+  const flt = document.getElementById(type + "Filter");
+  const fv = flt ? flt.value : "";
   container.replaceChildren();
 
-  const entries = database[type].filter(item => {
-    if (!matchesSearch(item, search)) return false;
-    if (type === "journal" && filterValue && item.category !== filterValue) return false;
-    if (type === "innovation" && filterValue && item.status !== filterValue) return false;
-    if (type === "literature" && filterValue) {
-      if (filterValue === "__unlinked__" && item.researchId) return false;
-      if (filterValue !== "__unlinked__" && item.researchId !== filterValue) return false;
+  const list = database[type].filter(item => {
+    if (q) {
+      const match = Object.entries(item).some(([k, v]) => !["id", "created", "updated"].includes(k) && String(v || "").toLowerCase().includes(q));
+      if (!match) return false;
+    }
+    if (type === "journal" && fv && item.category !== fv) return false;
+    if (type === "research" && fv && (item.stage || "Idea") !== fv) return false;
+    if (type === "creative" && fv && item.category !== fv) return false;
+    if (type === "literature" && fv) {
+      if (fv === "__unlinked__" && item.researchId) return false;
+      if (fv !== "__unlinked__" && item.researchId !== fv) return false;
     }
     return true;
   });
 
-  if (!entries.length) {
-    addText(container, "p", "No matching entries.");
-    return;
-  }
+  if (!list.length) { container.textContent = "No matching entries."; return; }
 
-  entries.forEach(entry => {
+  list.forEach(entry => {
     const card = document.createElement("div");
     card.className = "entry";
-
-    const heading = document.createElement("h3");
-    heading.textContent = entry.title || "Untitled";
-
-    const badgeText =
-      type === "research" ? entry.framework :
-      type === "innovation" ? entry.status :
-      type === "journal" ? entry.category : "";
-
-    if (badgeText) {
-      const badge = document.createElement("span");
-      badge.className = "badge";
-      badge.textContent = badgeText;
-      heading.appendChild(badge);
+    const h3 = document.createElement("h3");
+    h3.textContent = entry.title || "Untitled";
+    const badgeVal = type === "research" ? (entry.stage || "Idea") : (entry.category || "");
+    if (badgeVal) {
+      const b = document.createElement("span");
+      b.className = "badge";
+      b.textContent = badgeVal;
+      h3.appendChild(b);
     }
-    card.appendChild(heading);
+    card.appendChild(h3);
 
     if (entry.created) {
-      addText(card, "small", "Added: " + new Date(entry.created).toLocaleDateString());
+      const sm = document.createElement("small");
+      sm.textContent = "Added: " + new Date(entry.created).toLocaleDateString();
+      card.appendChild(sm);
     }
 
-    Object.entries(entry).forEach(([key, value]) => {
-      if (["id", "title", "created", "updated"].includes(key) || !value) return;
-      let label = fieldLabels[key] || key;
-      let displayValue = value;
-      if (type === "research" && key === "factor") {
-        label = entry.framework === "PECO" ? "Exposure" : "Intervention";
+    Object.entries(entry).forEach(([k, v]) => {
+      if (["id", "title", "created", "updated", "category", "stage"].includes(k) || !v) return;
+      const p = document.createElement("p");
+      const sp = document.createElement("span");
+      sp.className = "field-label";
+      sp.textContent = (fieldLabels[k] || k) + ": ";
+      p.appendChild(sp);
+      if (k === "link" && /^https?:\/\//i.test(v)) {
+        const a = document.createElement("a");
+        a.href = v; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = v;
+        p.appendChild(a);
+      } else if (k === "researchId") {
+        p.appendChild(document.createTextNode(getResearchTitle(v)));
+      } else {
+        p.appendChild(document.createTextNode(String(v)));
       }
-      if (type === "literature" && key === "researchId") {
-        displayValue = getResearchTitle(value);
-      }
-      addLabeledField(card, label, displayValue);
+      card.appendChild(p);
     });
 
     if (type === "literature" && /^[0-9]+$/.test(entry.pmid || "")) {
-      const link = document.createElement("a");
-      link.href = "https://pubmed.ncbi.nlm.nih.gov/" + encodeURIComponent(entry.pmid) + "/";
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "Open PubMed Article ↗";
-      card.appendChild(link);
-      card.appendChild(document.createElement("br"));
+      const a = document.createElement("a");
+      a.href = "https://pubmed.ncbi.nlm.nih.gov/" + encodeURIComponent(entry.pmid) + "/";
+      a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "Open PubMed Article ↗";
+      card.appendChild(a);
     }
 
     if (type === "research") {
-      const searchButton = document.createElement("button");
-      searchButton.type = "button";
-      searchButton.textContent = "Find Related Literature";
-      searchButton.addEventListener("click", () => researchToPubMed(entry));
-      card.appendChild(searchButton);
-
-      const linkedCount = database.literature.filter(lit => lit.researchId === entry.id).length;
-      if (linkedCount > 0) {
-        const viewLitBtn = document.createElement("button");
-        viewLitBtn.type = "button";
-        viewLitBtn.className = "secondary";
-        viewLitBtn.textContent = `Linked Articles (${linkedCount})`;
-        viewLitBtn.addEventListener("click", () => {
-          document.getElementById("literatureFilter").value = entry.id;
-          showPage("literature");
-        });
-        card.appendChild(viewLitBtn);
-      }
+      const pubBtn = document.createElement("button");
+      pubBtn.type = "button";
+      pubBtn.textContent = "Find Related Literature";
+      pubBtn.onclick = () => {
+        const terms = [entry.population, entry.factor, entry.outcome].filter(Boolean);
+        if (!terms.length) return alert("No search terms.");
+        window.open("https://pubmed.ncbi.nlm.nih.gov/?term=" + encodeURIComponent(terms.map(t => `(${t})`).join(" AND ")), "_blank", "noopener,noreferrer");
+      };
+      card.appendChild(pubBtn);
     }
 
-    if (type === "research" || type === "innovation") {
-      const copyBtn = document.createElement("button");
-      copyBtn.type = "button";
-      copyBtn.className = "secondary";
-      copyBtn.textContent = "Copy Markdown";
-      copyBtn.addEventListener("click", () => copyMarkdown(type, entry));
-      card.appendChild(copyBtn);
-    }
-
-    const editButton = document.createElement("button");
-    editButton.type = "button";
-    editButton.textContent = "Edit";
-    editButton.className = "secondary";
-    editButton.addEventListener("click", () => {
+    const editBtn = document.createElement("button");
+    editBtn.type = "button"; editBtn.className = "secondary"; editBtn.textContent = "Edit";
+    editBtn.onclick = () => {
       if (type === "literature") syncLiteratureResearchOptions();
       const form = document.getElementById(type + "Form");
-      [...form.elements].forEach(element => {
-        if (!element.name) return;
-        element.value = element.name === "editId" ? entry.id : (entry[element.name] || "");
-      });
+      [...form.elements].forEach(el => { if (el.name) el.value = el.name === "editId" ? entry.id : (entry[el.name] || ""); });
       if (type === "research") updateFramework();
       form.scrollIntoView({ behavior: "smooth" });
-    });
-    card.appendChild(editButton);
+    };
 
-    const deleteButton = document.createElement("button");
-    deleteButton.type = "button";
-    deleteButton.textContent = "Delete";
-    deleteButton.className = "danger";
-    deleteButton.addEventListener("click", () => {
+    const delBtn = document.createElement("button");
+    delBtn.type = "button"; delBtn.className = "danger"; delBtn.textContent = "Delete";
+    delBtn.onclick = () => {
       if (!confirm("Delete this entry?")) return;
-      const previous = database[type];
-      database[type] = previous.filter(item => item.id !== entry.id);
-      if (!saveDatabase()) database[type] = previous;
+      database[type] = database[type].filter(x => x.id !== entry.id);
+      saveDatabase();
       updateDisplay();
-    });
-    card.appendChild(deleteButton);
+    };
 
+    card.append(editBtn, delBtn);
     container.appendChild(card);
   });
 }
 
-function renderBreakdown(containerId, items, field) {
-  const container = document.getElementById(containerId);
-  container.replaceChildren();
-  if (!items.length) {
-    addText(container, "p", "No entries yet.");
-    return;
-  }
+function renderCounts(containerId, items, field, fallback) {
+  const el = document.getElementById(containerId);
+  el.replaceChildren();
   const counts = {};
-  items.forEach(item => {
-    const key = item[field] || "Uncategorised";
-    counts[key] = (counts[key] || 0) + 1;
+  items.forEach(i => { const k = i[field] || fallback; counts[k] = (counts[k] || 0) + 1; });
+  const entries = Object.entries(counts);
+  if (!entries.length) { el.textContent = "No entries yet."; return; }
+  entries.forEach(([k, v]) => {
+    const p = document.createElement("p");
+    p.textContent = `${k}: ${v}`;
+    el.appendChild(p);
   });
-  Object.entries(counts)
-    .sort((a, b) => b[1] - a[1])
-    .forEach(([label, count]) => addLabeledField(container, label, count));
+}
+
+function updateDashboard() {
+  const stats = document.getElementById("dashboardStats");
+  stats.replaceChildren();
+  [...types, "tasks"].forEach(k => {
+    const card = document.createElement("div");
+    card.className = "stat-card";
+    const h3 = document.createElement("h3"); h3.textContent = k.toUpperCase();
+    const h2 = document.createElement("h2"); h2.textContent = (database[k] || []).length;
+    card.append(h3, h2);
+    stats.appendChild(card);
+  });
+  renderCounts("journalBreakdown", database.journal, "category", "Uncategorised");
+  renderCounts("researchBreakdown", database.research, "stage", "Idea");
 }
 
 function updateBackupMeta() {
   const box = document.getElementById("backupMeta");
-  if (!box) return;
-  const total = types.reduce((sum, t) => sum + database[t].length, 0);
-  const bytes = new Blob([JSON.stringify(database)]).size;
-  const kb = (bytes / 1024).toFixed(1);
-  box.replaceChildren();
-  addLabeledField(box, "Total Entries", total);
-  addLabeledField(box, "Local Storage Used", `${kb} KB`);
-  addLabeledField(box, "Schema", "medmind_v3 (backup v3)");
-}
-
-function updateDashboard() {
-  const container = document.getElementById("dashboardStats");
-  container.replaceChildren();
-  types.forEach(type => {
-    const card = document.createElement("div");
-    card.className = "stat-card";
-    addText(card, "h3", type.toUpperCase());
-    addText(card, "h2", database[type].length);
-    container.appendChild(card);
-  });
-  renderBreakdown("journalBreakdown", database.journal, "category");
-  renderBreakdown("innovationBreakdown", database.innovation, "status");
+  const total = types.reduce((s, t) => s + database[t].length, 0) + database.tasks.length;
+  const kb = (new Blob([JSON.stringify(database)]).size / 1024).toFixed(1);
+  box.textContent = `Total Items: ${total} • Storage Used: ${kb} KB • Schema: medmind_v4`;
 }
 
 function updateDisplay() {
   syncLiteratureResearchOptions();
   types.forEach(renderEntries);
+  renderKanban();
+  renderTasks();
+  renderProfile();
   updateDashboard();
   updateBackupMeta();
 }
 
-types.forEach(type => {
-  document.getElementById(type + "Search").addEventListener("input", () => renderEntries(type));
-  const filterEl = document.getElementById(type + "Filter");
-  if (filterEl) filterEl.addEventListener("change", () => renderEntries(type));
+types.forEach(t => {
+  document.getElementById(t + "Search").addEventListener("input", () => renderEntries(t));
+  const f = document.getElementById(t + "Filter");
+  if (f) f.addEventListener("change", () => renderEntries(t));
 });
 
 function searchPubMed() {
-  const query = document.getElementById("pubmedQuery").value.trim();
-  if (!query) return alert("Enter search keywords.");
-  window.open("https://pubmed.ncbi.nlm.nih.gov/?term=" + encodeURIComponent(query), "_blank", "noopener,noreferrer");
-}
-
-function researchToPubMed(entry) {
-  const terms = [entry.population, entry.factor, entry.outcome].filter(Boolean);
-  if (!terms.length) return alert("This research plan has no search terms.");
-  const query = terms.map(term => "(" + term + ")").join(" AND ");
-  window.open("https://pubmed.ncbi.nlm.nih.gov/?term=" + encodeURIComponent(query), "_blank", "noopener,noreferrer");
+  const q = document.getElementById("pubmedQuery").value.trim();
+  if (!q) return alert("Enter search keywords.");
+  window.open("https://pubmed.ncbi.nlm.nih.gov/?term=" + encodeURIComponent(q), "_blank", "noopener,noreferrer");
 }
 
 function triggerDownload(blob, filename) {
   const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function exportData() {
-  const backup = { app: "MedMind Lab", version: 3, data: database };
-  triggerDownload(
-    new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }),
-    "medmind-backup.json"
-  );
+  triggerDownload(new Blob([JSON.stringify({ app: "MedMind Lab", version: 4, data: database }, null, 2)], { type: "application/json" }), "medmind-v4-backup.json");
 }
 
 function exportResearchCSV() {
-  const entries = database.research;
-  if (!entries.length) return alert("No research questions available.");
-  const columns = ["title", "framework", "population", "factor", "comparison", "outcome", "design", "notes", "question"];
-  const csvValue = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-  const rows = [
-    columns.join(","),
-    ...entries.map(entry => columns.map(col => csvValue(entry[col])).join(","))
-  ];
-  triggerDownload(
-    new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8" }),
-    "medmind-research.csv"
-  );
+  if (!database.research.length) return alert("No research items.");
+  const cols = ["title", "stage", "framework", "population", "factor", "comparison", "outcome", "design", "notes", "question"];
+  const esc = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const rows = [cols.join(","), ...database.research.map(r => cols.map(c => esc(r[c])).join(","))];
+  triggerDownload(new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8" }), "medmind-research.csv");
 }
 
 async function importData() {
   const file = document.getElementById("backupFile").files[0];
   if (!file) return alert("Select a backup file.");
-  if (file.size > 5000000) return alert("Backup file is too large.");
   try {
-    const backup = JSON.parse(await file.text());
-    if (backup.app !== "MedMind Lab" || backup.version !== 3 || !validData(backup.data)) {
-      throw new Error("Invalid backup");
-    }
+    const parsed = JSON.parse(await file.text());
+    const incoming = parsed.data || parsed;
+    if (!validData(incoming)) throw new Error("Invalid backup");
     if (!confirm("Replace all current entries?")) return;
-    const previous = database;
-    database = backup.data;
-    if (!saveDatabase()) {
-      database = previous;
-      return;
-    }
+    database = { ...emptyData(), ...incoming, profile: { ...emptyData().profile, ...(incoming.profile || {}) } };
+    saveDatabase();
     updateDisplay();
     alert("Backup restored!");
-  } catch (error) {
-    alert("Invalid backup file.");
-  }
+  } catch { alert("Invalid backup file."); }
 }
 
 if ("serviceWorker" in navigator) {
@@ -1144,31 +1187,28 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").then(reg => {
       if (reg.waiting) showUpdateBanner(reg.waiting);
       reg.addEventListener("updatefound", () => {
-        const worker = reg.installing;
-        if (!worker) return;
-        worker.addEventListener("statechange", () => {
-          if (worker.state === "installed" && navigator.serviceWorker.controller) {
-            showUpdateBanner(worker);
-          }
+        const w = reg.installing;
+        if (!w) return;
+        w.addEventListener("statechange", () => {
+          if (w.state === "installed" && navigator.serviceWorker.controller) showUpdateBanner(w);
         });
       });
-    }).catch(err => console.error("SW registration failed:", err));
+    }).catch(console.error);
   });
 }
 
 function showUpdateBanner(worker) {
   const banner = document.getElementById("updateBanner");
-  const btn = document.getElementById("reloadAppBtn");
   banner.classList.remove("hidden");
-  btn.onclick = () => {
+  document.getElementById("reloadAppBtn").onclick = () => {
     worker.postMessage({ type: "SKIP_WAITING" });
     window.location.reload();
   };
 }
 
+document.getElementById("scratchpad").value = database.scratchpad || "";
 saveDatabase();
 showPage("home");
 </script>
-
 </body>
 </html>
