@@ -143,10 +143,12 @@ main {
 
 .toolbar {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 2fr repeat(auto-fit, minmax(150px, 1fr)) auto;
   gap: 10px;
   margin-bottom: 10px;
+  align-items: center;
 }
+
 
 .task-row {
   display: flex;
@@ -430,8 +432,7 @@ footer {
       <button type="button" class="secondary" onclick="window.print()">Print</button>
     </form>
 
-    <h3>Saved Notes</h3>
-    <div class="toolbar">
+  <div class="toolbar">
       <input id="journalSearch" placeholder="Search knowledge base...">
       <select id="journalFilter">
         <option value="">All Categories</option>
@@ -442,9 +443,12 @@ footer {
         <option>Questions for Further Study</option>
         <option>Personal Reflection</option>
       </select>
+      <select id="journalSystemFilter">
+        <option value="">All Systems</option>
+      </select>
+      <button type="button" class="secondary" onclick="clearFilters('journal')">Clear</button>
     </div>
-    <div id="journalList"></div>
-  </div>
+  
 
   <div class="card">
     <h3>🧭 Curated Resource Directory</h3>
