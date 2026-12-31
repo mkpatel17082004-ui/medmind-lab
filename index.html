@@ -374,6 +374,9 @@ footer {
     </p>
 
     <button onclick="exportData()">Download Backup</button>
+<button onclick="exportResearchCSV()">
+  Export Research Questions as CSV
+</button>
 
     <label>Restore Backup</label>
     <input type="file" id="backupFile"
@@ -838,6 +841,65 @@ function researchToPubMed(entry) {
     "noopener,noreferrer"
   );
 }
+ // WEEK 4: Export research questions to CSV
+
+function exportResearchCSV() {
+  const entries = database.research;
+
+  if (!entries.length) {
+    alert("No research questions available.");
+    return;
+  }
+
+  const columns = [
+    "title",
+    "framework",
+    "population",
+    "factor",
+    "comparison",
+    "outcome",
+    "design",
+    "notes",
+    "question"
+  ];
+
+  function csvValue(value) {
+    const text = String(value ?? "");
+
+    return '"' +
+      text.replace(/"/g, '""') +
+      '"';
+  }
+
+  const rows = [
+    columns.join(","),
+    ...entries.map(entry =>
+      columns.map(column =>
+        csvValue(entry[column])
+      ).join(",")
+    )
+  ];
+
+  const csv = "\uFEFF" + rows.join("\r\n");
+
+  const blob = new Blob(
+    [csv],
+    { type: "text/csv;charset=utf-8" }
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "medmind-research.csv";
+
+  link.click();
+
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 1000);
+}
+ 
 </script>
 
 </body>
