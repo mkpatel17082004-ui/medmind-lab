@@ -658,8 +658,19 @@ function renderEntries(type) {
 
       form.scrollIntoView({ behavior: "smooth" });
     });
+  const searchButton =
+    document.createElement("button");
 
-    card.appendChild(editButton);
+  searchButton.textContent = "Find Related Literature";
+
+  searchButton.addEventListener("click", () => {
+    researchToPubMed(entry);
+  });
+
+  card.appendChild(searchButton);
+}
+
+   card.appendChild(editButton);
 
     const deleteButton = document.createElement("button");
     deleteButton.textContent = "Delete";
@@ -797,6 +808,34 @@ async function importData() {
 
 saveDatabase();
 updateDisplay();
+// WEEK 4: Research to PubMed integration
+
+function researchToPubMed(entry) {
+  const terms = [
+    entry.population,
+    entry.factor,
+    entry.outcome
+  ].filter(Boolean);
+
+  if (terms.length === 0) {
+    alert("This research plan has no search terms.");
+    return;
+  }
+
+  const query = terms
+    .map(term => "(" + term + ")")
+    .join(" AND ");
+
+  const url =
+    "https://pubmed.ncbi.nlm.nih.gov/?term=" +
+    encodeURIComponent(query);
+
+  window.open(
+    url,
+    "_blank",
+    "noopener,noreferrer"
+  );
+}
 </script>
 
 </body>
