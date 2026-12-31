@@ -3,6 +3,41 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MedMind Lab</title>
+/* WEEK 5: Print-friendly design */
+
+@media print {
+
+  body {
+    background: white;
+    color: black;
+  }
+
+  header,
+  nav,
+  footer,
+  button,
+  input,
+  textarea,
+  select {
+    display: none !important;
+  }
+
+  .card {
+    box-shadow: none;
+    border: 1px solid #cccccc;
+  }
+
+  .entry {
+    background: white;
+    border: 1px solid #cccccc;
+    break-inside: avoid;
+  }
+
+  main {
+    max-width: 100%;
+    padding: 0;
+  }
+}
 
 <style>
 * {
