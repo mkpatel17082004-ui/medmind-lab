@@ -237,6 +237,14 @@ label {
   vertical-align: middle;
 }
 
+.meta-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 12px 0;
+}
+
 .hidden {
   display: none;
 }
@@ -588,6 +596,8 @@ footer {
       Download backups regularly.
     </p>
 
+    <div id="backupMeta" class="meta-box"></div>
+
     <button type="button" onclick="exportData()">Download JSON Backup</button>
     <button type="button" onclick="exportResearchCSV()">Export Research Questions (CSV)</button>
 
@@ -638,9 +648,7 @@ function applyTheme(theme) {
   const isDark = theme === "dark";
   document.body.classList.toggle("dark", isDark);
   const toggle = document.getElementById("themeToggle");
-  if (toggle) {
-    toggle.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
-  }
+  if (toggle) toggle.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
 }
 
 function toggleTheme() {
@@ -748,23 +756,17 @@ function syncLiteratureResearchOptions() {
     filter.appendChild(opt2);
   });
 
-  if ([...select.options].some(o => o.value === currentSelect)) {
-    select.value = currentSelect;
-  }
-  if ([...filter.options].some(o => o.value === currentFilter)) {
-    filter.value = currentFilter;
-  }
+  if ([...select.options].some(o => o.value === currentSelect)) select.value = currentSelect;
+  if ([...filter.options].some(o => o.value === currentFilter)) filter.value = currentFilter;
 }
 
 function showPage(page) {
   document.querySelectorAll("main section").forEach(section => {
     section.classList.toggle("hidden", section.id !== page);
   });
-
   document.querySelectorAll("nav button").forEach(button => {
     button.classList.toggle("active", button.dataset.page === page);
   });
-
   updateDisplay();
   window.scrollTo(0, 0);
 }
@@ -789,35 +791,25 @@ function updateFramework() {
 }
 
 function clearEditState(form, type) {
-  if (form.elements.editId) {
-    form.elements.editId.value = "";
-  }
-  if (type === "research") {
-    setTimeout(updateFramework, 0);
-  }
+  if (form.elements.editId) form.elements.editId.value = "";
+  if (type === "research") setTimeout(updateFramework, 0);
 }
 
 function setupForm(type) {
   const form = document.getElementById(type + "Form");
-
   form.addEventListener("reset", () => clearEditState(form, type));
-
   form.addEventListener("submit", event => {
     event.preventDefault();
-
     const entry = formValues(form);
     const editId = entry.editId;
     delete entry.editId;
 
     const existing = database[type].find(item => item.id === editId);
-
     entry.id = existing ? existing.id : makeId();
     entry.created = existing ? existing.created : new Date().toISOString();
     entry.updated = new Date().toISOString();
 
-    if (type === "research") {
-      entry.question = researchQuestion(entry);
-    }
+    if (type === "research") entry.question = researchQuestion(entry);
 
     const previous = database[type];
     database[type] = existing
@@ -837,7 +829,6 @@ function setupForm(type) {
 }
 
 types.forEach(setupForm);
-
 document.getElementById("framework").addEventListener("change", updateFramework);
 
 function addText(parent, tag, text) {
@@ -863,6 +854,29 @@ function matchesSearch(entry, query) {
     if (["id", "created", "updated"].includes(key)) return false;
     return String(value || "").toLowerCase().includes(query);
   });
+}
+
+function toMarkdown(type, entry) {
+  const lines = [`# ${entry.title || "Untitled"}`];
+  Object.entries(entry).forEach(([key, value]) => {
+    if (["id", "title", "created", "updated"].includes(key) || !value) return;
+    const label = (type === "research" && key === "factor")
+      ? (entry.framework === "PECO" ? "Exposure" : "Intervention")
+      : (fieldLabels[key] || key);
+    const val = (type === "literature" && key === "researchId") ? getResearchTitle(value) : value;
+    lines.push(`- **${label}:** ${val}`);
+  });
+  return lines.join("\n");
+}
+
+async function copyMarkdown(type, entry) {
+  const md = toMarkdown(type, entry);
+  try {
+    await navigator.clipboard.writeText(md);
+    alert("Copied Markdown summary!");
+  } catch {
+    prompt("Copy Markdown:", md);
+  }
 }
 
 function renderEntries(type) {
@@ -915,17 +929,14 @@ function renderEntries(type) {
 
     Object.entries(entry).forEach(([key, value]) => {
       if (["id", "title", "created", "updated"].includes(key) || !value) return;
-
       let label = fieldLabels[key] || key;
       let displayValue = value;
-
       if (type === "research" && key === "factor") {
         label = entry.framework === "PECO" ? "Exposure" : "Intervention";
       }
       if (type === "literature" && key === "researchId") {
         displayValue = getResearchTitle(value);
       }
-
       addLabeledField(card, label, displayValue);
     });
 
@@ -958,6 +969,15 @@ function renderEntries(type) {
         });
         card.appendChild(viewLitBtn);
       }
+    }
+
+    if (type === "research" || type === "innovation") {
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "secondary";
+      copyBtn.textContent = "Copy Markdown";
+      copyBtn.addEventListener("click", () => copyMarkdown(type, entry));
+      card.appendChild(copyBtn);
     }
 
     const editButton = document.createElement("button");
@@ -1010,6 +1030,18 @@ function renderBreakdown(containerId, items, field) {
     .forEach(([label, count]) => addLabeledField(container, label, count));
 }
 
+function updateBackupMeta() {
+  const box = document.getElementById("backupMeta");
+  if (!box) return;
+  const total = types.reduce((sum, t) => sum + database[t].length, 0);
+  const bytes = new Blob([JSON.stringify(database)]).size;
+  const kb = (bytes / 1024).toFixed(1);
+  box.replaceChildren();
+  addLabeledField(box, "Total Entries", total);
+  addLabeledField(box, "Local Storage Used", `${kb} KB`);
+  addLabeledField(box, "Schema", "medmind_v3 (backup v3)");
+}
+
 function updateDashboard() {
   const container = document.getElementById("dashboardStats");
   container.replaceChildren();
@@ -1028,6 +1060,7 @@ function updateDisplay() {
   syncLiteratureResearchOptions();
   types.forEach(renderEntries);
   updateDashboard();
+  updateBackupMeta();
 }
 
 types.forEach(type => {
