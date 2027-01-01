@@ -403,7 +403,8 @@ footer {
   </h1>
   <p>Command Center • Knowledge Base • Research • Creative Studio • Profile</p>
   <div class="header-actions">
-    <button type="button" onclick="setPinLock()">🔒 PIN</button>
+    <button type="button" onclick="setPinLock()">🔒 Set PIN</button>
+    <button type="button" onclick="lockAppNow()">🛡️ Lock</button>
     <button id="themeToggle" type="button" onclick="toggleTheme()">🌙 Dark Mode</button>
   </div>
 </header>
@@ -761,13 +762,18 @@ footer {
     <label>Restore JSON Backup</label>
     <input type="file" id="backupFile" accept=".json,application/json">
     <button type="button" class="secondary" onclick="importData()">Restore Backup</button>
+    <hr style="margin:18px 0;border:none;border-top:1px solid var(--border);">
+    <button type="button" class="danger" onclick="wipeAllLocalData()">Wipe Local Data &amp; Photos</button>
+    <p style="font-size:13px;color:var(--muted);">
+      Note: PIN lock is a convenience screen, not encryption. Export a JSON backup first and store it in an encrypted folder.
+    </p>
   </div>
 </section>
 
 </main>
 
 <footer>
-  MedMind Lab v4.2 • Personal learning prototype. Not for clinical records.
+  © 2027 MedMind Lab • All rights reserved • Personal learning prototype. Do not store patient-identifiable data (PHI) or unencrypted backups in shared spaces.
 </footer>
 
 <script>
@@ -1022,6 +1028,14 @@ async function setPinLock() {
   alert("PIN lock enabled for this browser.");
 }
 
+function lockAppNow() {
+  if (!localStorage.getItem(pinKey)) {
+    alert("Set a PIN first using 'Set PIN'.");
+    return;
+  }
+  document.getElementById("lockOverlay").classList.remove("hidden");
+}
+
 async function unlockApp() {
   const pin = document.getElementById("unlockPin").value;
   if (await hashPin(pin) === localStorage.getItem(pinKey)) {
@@ -1040,6 +1054,28 @@ function disablePinLock() {
 
 if (localStorage.getItem(pinKey)) {
   document.getElementById("lockOverlay").classList.remove("hidden");
+}
+
+async function wipeAllLocalData() {
+  if (!confirm("This will permanently delete all entries, tasks, profile data, and photos in this browser. Continue?")) return;
+  database = emptyData();
+  localStorage.removeItem(storageKey);
+  localStorage.removeItem(lastBackupKey);
+  Object.keys(photoCache).forEach(k => delete photoCache[k]);
+  try {
+    const db = await openPhotoDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readwrite");
+      tx.objectStore(storeName).clear();
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch (e) {
+    console.error("Failed to clear IndexedDB photos:", e);
+  }
+  document.getElementById("scratchpad").value = "";
+  updateDisplay();
+  alert("Local browser data cleared.");
 }
 
 /* Tasks, Progress Widget & Scratchpad */
@@ -1511,7 +1547,7 @@ function updateBackupMeta() {
   const kb = (new Blob([JSON.stringify(database)]).size / 1024).toFixed(1);
   const lastRaw = localStorage.getItem(lastBackupKey);
   const lastText = lastRaw ? new Date(lastRaw).toLocaleString() : "Never";
-  box.textContent = `Total Items: ${total} • Photos: ${photosCount} • Text Storage: ${kb} KB • Last Backup: ${lastText} • Schema: medmind_v4.2`;
+  box.textContent = `Total Items: ${total} • Photos: ${photosCount} • Text Storage: ${kb} KB • Last Backup: ${lastText} • Schema: medmind_v4.3`;
 }
 
 function updateDisplay() {
@@ -1559,8 +1595,8 @@ async function exportData() {
   }
   localStorage.setItem(lastBackupKey, now);
   triggerDownload(
-    new Blob([JSON.stringify({ app: "MedMind Lab", version: 4.2, exportedAt: now, data: database, photos }, null, 2)], { type: "application/json" }),
-    "medmind-v4.2-backup.json"
+    new Blob([JSON.stringify({ app: "MedMind Lab", version: 4.3, exportedAt: now, data: database, photos }, null, 2)], { type: "application/json" }),
+    "medmind-v4.3-backup.json"
   );
   updateBackupMeta();
 }
