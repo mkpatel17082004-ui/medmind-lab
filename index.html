@@ -773,8 +773,19 @@ footer {
 </main>
 
 <footer>
-  © 2027 MedMind Lab • All rights reserved • Personal learning prototype. Do not store patient-identifiable data (PHI) or unencrypted backups in shared spaces.
+  © 2027 MedMind Lab • All rights reserved •
+  <a href="#" class="resource-link" onclick="openLegalModal('privacy');return false;">Privacy</a> •
+  <a href="#" class="resource-link" onclick="openLegalModal('terms');return false;">Terms</a> •
+  <a href="#" class="resource-link" onclick="openLegalModal('disclaimer');return false;">Disclaimer</a>
 </footer>
+
+<div id="legalModal" class="lock-overlay hidden" onclick="if(event.target===this) closeLegalModal()">
+  <div class="lock-card" style="max-width:560px;text-align:left;max-height:80vh;overflow-y:auto;">
+    <h3 id="legalModalTitle" style="margin-top:0;">Notice</h3>
+    <p id="legalModalBody" style="white-space:pre-wrap;font-size:14px;"></p>
+    <button type="button" onclick="closeLegalModal()">Close</button>
+  </div>
+</div>
 
 <script>
 const types = ["research", "journal", "literature", "creative"];
@@ -789,6 +800,33 @@ const dbName = "medmind_media_v1";
 const storeName = "photos";
 const photoCache = {};
 const draftPhotoDataUrl = { journal: "", creative: "" };
+
+const legalTexts = {
+  privacy: {
+    title: "Privacy Policy — MedMind Lab",
+    body: "Local Storage Only: MedMind Lab runs entirely in your web browser. All notes, tasks, profile details, and uploaded photos are stored locally on your device (localStorage and IndexedDB). No central server collects or stores your entries.\n\nBackups & PIN Lock: Exported JSON backups are unencrypted files containing your text and photos. Store them securely. The optional PIN lock is a convenience screen, not encryption.\n\nExternal Links: Third-party links (PubMed, Canva, Excalidraw, Wikimedia Commons) operate under their own privacy policies.\n\nDeletion: Use 'Wipe Local Data & Photos' in the Backup tab or clear your browser's site data at any time.\n\nContact / Grievance: Add your contact email in the Profile & CV tab or replace this notice with your launch contact before publishing."
+  },
+  terms: {
+    title: "Terms of Use — MedMind Lab",
+    body: "Personal & Educational Use: MedMind Lab is provided 'as is' for personal study and research organization. You are responsible for your entries and backups.\n\nIntellectual Property: © 2027 MedMind Lab. All rights reserved. Please do not republish or redistribute the codebase without permission.\n\nProhibited Content: Do not store patient-identifiable information (PHI), clinical records, or unlawful content in this tool."
+  },
+  disclaimer: {
+    title: "Educational & Non-Clinical Disclaimer",
+    body: "MedMind Lab is a non-clinical educational workspace. It is not a medical device, EHR, or clinical decision-support system, and it does not provide medical advice, diagnosis, triage, or treatment recommendations. Always consult qualified professionals and official guidelines for clinical care."
+  }
+};
+
+function openLegalModal(key) {
+  const item = legalTexts[key];
+  if (!item) return;
+  document.getElementById("legalModalTitle").textContent = item.title;
+  document.getElementById("legalModalBody").textContent = item.body;
+  document.getElementById("legalModal").classList.remove("hidden");
+}
+
+function closeLegalModal() {
+  document.getElementById("legalModal").classList.add("hidden");
+}
 
 const fieldLabels = {
   stage: "Pipeline Stage",
@@ -1547,7 +1585,7 @@ function updateBackupMeta() {
   const kb = (new Blob([JSON.stringify(database)]).size / 1024).toFixed(1);
   const lastRaw = localStorage.getItem(lastBackupKey);
   const lastText = lastRaw ? new Date(lastRaw).toLocaleString() : "Never";
-  box.textContent = `Total Items: ${total} • Photos: ${photosCount} • Text Storage: ${kb} KB • Last Backup: ${lastText} • Schema: medmind_v4.3`;
+  box.textContent = `Total Items: ${total} • Photos: ${photosCount} • Text Storage: ${kb} KB • Last Backup: ${lastText} • Schema: medmind_v4.4`;
 }
 
 function updateDisplay() {
@@ -1595,8 +1633,8 @@ async function exportData() {
   }
   localStorage.setItem(lastBackupKey, now);
   triggerDownload(
-    new Blob([JSON.stringify({ app: "MedMind Lab", version: 4.3, exportedAt: now, data: database, photos }, null, 2)], { type: "application/json" }),
-    "medmind-v4.3-backup.json"
+    new Blob([JSON.stringify({ app: "MedMind Lab", version: 4.4, exportedAt: now, data: database, photos }, null, 2)], { type: "application/json" }),
+    "medmind-v4.4-backup.json"
   );
   updateBackupMeta();
 }
@@ -1661,3 +1699,4 @@ showPage("home");
 </script>
 </body>
 </html>
+
