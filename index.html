@@ -44,7 +44,7 @@ body.dark {
 
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.6;
@@ -109,6 +109,7 @@ button {
   cursor: pointer;
   margin: 3px;
   font-size: 14px;
+  font-weight: 600;
 }
 
 button:hover { opacity: 0.92; }
@@ -330,6 +331,42 @@ label { display: block; font-weight: bold; margin-top: 10px; }
   margin-bottom: 10px;
 }
 
+.share-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.share-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: normal;
+  margin: 4px 0 10px;
+  cursor: pointer;
+}
+
+.share-checkbox input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+}
+
+.share-status {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 4px 0 10px;
+}
+
+.share-links-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  align-items: center;
+}
+
 .lock-overlay {
   position: fixed;
   inset: 0;
@@ -430,7 +467,6 @@ footer {
 
 <main>
 
-<!-- 1. DAILY COMMAND CENTER -->
 <section id="home">
   <div class="card">
     <h2>📈 Today's Progress Widget</h2>
@@ -486,7 +522,6 @@ footer {
   </div>
 </section>
 
-<!-- DASHBOARD -->
 <section id="dashboard" class="hidden">
   <div class="card">
     <h2>📊 Workspace Overview</h2>
@@ -504,7 +539,6 @@ footer {
   </div>
 </section>
 
-<!-- 2. MEDICAL KNOWLEDGE BASE -->
 <section id="journal" class="hidden">
   <div class="card">
     <h2>📓 Medical Knowledge Base (Digital Garden)</h2>
@@ -566,7 +600,6 @@ footer {
   </div>
 </section>
 
-<!-- 3. RESEARCH & ACADEMIC HUB -->
 <section id="research" class="hidden">
   <div class="card">
     <h2>🔬 Research &amp; Academic Hub</h2>
@@ -623,7 +656,6 @@ footer {
   </div>
 </section>
 
-<!-- LITERATURE VAULT -->
 <section id="literature" class="hidden">
   <div class="card">
     <h2>📚 Literature &amp; Reference Vault</h2>
@@ -661,7 +693,6 @@ footer {
   </div>
 </section>
 
-<!-- 4. CREATIVE STUDIO & REFLECTION -->
 <section id="creative" class="hidden">
   <div class="card">
     <h2>🚀 Core Creative Studio Launchpad</h2>
@@ -684,7 +715,7 @@ footer {
 
   <div class="card">
     <h2>🎨 Creative Studio &amp; Reflection Space</h2>
-    <p>Keep essays, side projects, and external portfolio links (Behance, Flickr, SoundCloud, GitHub) here.</p>
+    <p>Keep essays, side projects, and external portfolio links (Behance, Flickr, SoundCloud, GitHub) here—and turn any entry into an aesthetic social share card.</p>
     <form id="creativeForm">
       <input type="hidden" name="editId">
       <label>Title</label>
@@ -724,7 +755,6 @@ footer {
   </div>
 </section>
 
-<!-- 5. PROFESSIONAL PROFILE & CV -->
 <section id="profile" class="hidden">
   <div class="card">
     <h2>👤 Professional Profile &amp; Dynamic CV</h2>
@@ -760,7 +790,6 @@ footer {
   </div>
 </section>
 
-<!-- BACKUP -->
 <section id="backup" class="hidden">
   <div class="card">
     <h2>💾 Data Backup &amp; Portability</h2>
@@ -800,6 +829,71 @@ footer {
     <h3 id="qaModalTitle" style="margin-top:0;">Active-Recall Q&amp;A</h3>
     <div id="qaModalBody"></div>
     <button type="button" onclick="closeQaModal()">Close</button>
+  </div>
+</div>
+
+<div id="shareModal" class="lock-overlay hidden" onclick="if(event.target===this) closeShareModal()">
+  <div class="lock-card" style="max-width:740px;text-align:left;max-height:90vh;overflow-y:auto;">
+    <h3 id="shareModalTitle" style="margin-top:0;">Creative Share Studio</h3>
+    <p class="share-status">De-identified only: exported cards leave your local browser. On phones, use <strong>Share Sheet</strong> for Instagram Stories, Snapchat Snaps, or WhatsApp.</p>
+
+    <div class="share-controls">
+      <div>
+        <label for="shareRatio">Format</label>
+        <select id="shareRatio" onchange="redrawShareCard()">
+          <option value="story">Story 9:16 (IG / Snapchat)</option>
+          <option value="portrait">Portrait 4:5 (Feed / Pinterest)</option>
+          <option value="square">Square 1:1 (Feed / LinkedIn)</option>
+        </select>
+      </div>
+      <div>
+        <label for="shareStyle">Card Theme</label>
+        <select id="shareStyle" onchange="redrawShareCard()">
+          <option value="teal">Clinical Teal</option>
+          <option value="editorial">Editorial Dark</option>
+          <option value="paper">Clean Paper</option>
+          <option value="sunset">Warm Sunset</option>
+        </select>
+      </div>
+      <div>
+        <label for="shareFont">Font Style</label>
+        <select id="shareFont" onchange="redrawShareCard()">
+          <option value="sans">Modern Sans</option>
+          <option value="serif">Editorial Serif</option>
+          <option value="mono">Clean Mono</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="share-checkbox">
+      <input type="checkbox" id="shareShowAuthor" checked onchange="redrawShareCard()">
+      Show author byline from Profile &amp; CV
+    </label>
+
+    <canvas id="shareCanvas" width="1080" height="1920" style="width:100%;max-width:300px;display:block;margin:8px auto 12px;border-radius:14px;border:1px solid var(--border);"></canvas>
+
+    <label for="shareCaption">Caption / Story Text</label>
+    <textarea id="shareCaption" style="min-height:80px;" oninput="updateShareCount()"></textarea>
+    <div id="shareCaptionCount" class="share-status">0 characters</div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      <button type="button" onclick="shareNativeCard()">Share Sheet (IG / Snap / WA)</button>
+      <button type="button" class="secondary" onclick="downloadShareCard()">Download PNG</button>
+      <button type="button" class="secondary" onclick="copyShareCaption()">Copy Caption</button>
+      <button type="button" class="secondary" onclick="openSocialShare('whatsapp')">WhatsApp</button>
+      <button type="button" class="secondary" id="shareFbBtn" onclick="openSocialShare('facebook')">Facebook</button>
+      <button type="button" class="secondary" id="shareLiBtn" onclick="openSocialShare('linkedin')">LinkedIn</button>
+    </div>
+
+    <div class="share-links-bar">
+      <strong style="font-size:13px;">Creative Platforms:</strong>
+      <a class="resource-link" href="https://www.behance.net/" target="_blank" rel="noopener noreferrer">Behance ↗</a>
+      <a class="resource-link" href="https://substack.com/" target="_blank" rel="noopener noreferrer">Substack ↗</a>
+      <a class="resource-link" href="https://www.pinterest.com/" target="_blank" rel="noopener noreferrer">Pinterest ↗</a>
+      <a class="resource-link" href="https://dribbble.com/" target="_blank" rel="noopener noreferrer">Dribbble ↗</a>
+    </div>
+
+    <button type="button" style="margin-top:14px;" onclick="closeShareModal()">Close</button>
   </div>
 </div>
 
@@ -918,6 +1012,13 @@ const MedMindHelper = {
   }
 };
 
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  closeShareModal();
+  closeQaModal();
+  closeLegalModal();
+});
+
 function openQaModal(entry) {
   const topic = entry.system || entry.category || "Clinical Pearl";
   const cards = MedMindHelper.pearlsToQA(entry.notes || "", topic);
@@ -967,6 +1068,324 @@ function openQaModal(entry) {
 
 function closeQaModal() {
   document.getElementById("qaModal").classList.add("hidden");
+}
+
+/* Creative Share Studio */
+let shareState = { entry: null, photoDataUrl: "", renderToken: 0 };
+
+function drawRoundRectPath(ctx, x, y, w, h, r) {
+  if (typeof ctx.roundRect === "function") {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    return;
+  }
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
+
+function drawImageCover(ctx, img, x, y, w, h) {
+  const iw = img.naturalWidth || img.width || 1;
+  const ih = img.naturalHeight || img.height || 1;
+  const scale = Math.max(w / iw, h / ih);
+  const sw = w / scale;
+  const sh = h / scale;
+  const sx = Math.max(0, (iw - sw) / 2);
+  const sy = Math.max(0, (ih - sh) / 2);
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+
+function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+  const paragraphs = String(text || "").split(/\n+/).map(s => s.trim()).filter(Boolean);
+  const lines = [];
+  for (const para of paragraphs) {
+    const words = para.split(/\s+/);
+    let current = "";
+    for (const w of words) {
+      const test = current ? current + " " + w : w;
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = w;
+        if (maxLines && lines.length >= maxLines) break;
+      } else {
+        current = test;
+      }
+    }
+    if (maxLines && lines.length >= maxLines) break;
+    if (current) lines.push(current);
+  }
+  if (maxLines && lines.length === maxLines && paragraphs.join(" ").split(/\s+/).length > lines.join(" ").split(/\s+/).length) {
+    lines[lines.length - 1] = lines[lines.length - 1].replace(/\.*$/, "") + "…";
+  }
+  lines.forEach((line, i) => ctx.fillText(line, x, y + i * lineHeight));
+  return y + lines.length * lineHeight;
+}
+
+function hasPublicUrl(url) {
+  return /^https?:\/\//i.test(String(url || "").trim());
+}
+
+function updateShareCount() {
+  const el = document.getElementById("shareCaption");
+  const out = document.getElementById("shareCaptionCount");
+  if (!el || !out) return;
+  out.textContent = `${el.value.length} characters`;
+}
+
+async function openShareModal(entry) {
+  const token = ++shareState.renderToken;
+  shareState.entry = entry;
+  shareState.photoDataUrl = entry.photoId ? await getPhoto(entry.photoId) : "";
+  if (token !== shareState.renderToken) return;
+
+  document.getElementById("shareModalTitle").textContent = `Share — ${entry.title || "Creative Item"}`;
+  const excerpt = String(entry.notes || "").replace(/\s+/g, " ").trim().slice(0, 180);
+  const linkPart = hasPublicUrl(entry.link) ? `\n${entry.link.trim()}` : "";
+  document.getElementById("shareCaption").value =
+    `${entry.title || "MedMind Creative"}${excerpt ? " — " + excerpt : ""}${linkPart}`;
+  updateShareCount();
+
+  const hasLink = hasPublicUrl(entry.link);
+  const fbBtn = document.getElementById("shareFbBtn");
+  const liBtn = document.getElementById("shareLiBtn");
+  fbBtn.title = hasLink ? "Share link to Facebook" : "Facebook link share requires a public URL (use Share Sheet or PNG)";
+  liBtn.title = hasLink ? "Share link to LinkedIn" : "LinkedIn link share requires a public URL (use Share Sheet or PNG)";
+
+  document.getElementById("shareRatio").value = "story";
+  document.getElementById("shareStyle").value = "teal";
+  document.getElementById("shareFont").value = "sans";
+  document.getElementById("shareModal").classList.remove("hidden");
+  await redrawShareCard();
+}
+
+function closeShareModal() {
+  shareState.renderToken++;
+  document.getElementById("shareModal").classList.add("hidden");
+}
+
+async function redrawShareCard() {
+  const entry = shareState.entry;
+  if (!entry) return;
+  const token = shareState.renderToken;
+
+  const ratio = document.getElementById("shareRatio").value;
+  const style = document.getElementById("shareStyle").value;
+  const fontChoice = document.getElementById("shareFont").value;
+  const showAuthor = document.getElementById("shareShowAuthor").checked;
+
+  const fontFamilies = {
+    sans: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif",
+    serif: "Georgia, 'Times New Roman', serif",
+    mono: "'Courier New', Courier, monospace"
+  };
+  const bodyFont = fontFamilies[fontChoice] || fontFamilies.sans;
+
+  const canvas = document.getElementById("shareCanvas");
+  const w = 1080;
+  const h = ratio === "square" ? 1080 : (ratio === "portrait" ? 1350 : 1920);
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  const palettes = {
+    teal: {
+      bg1: "#102a43",
+      bg2: "#087f8c",
+      card: "#ffffff",
+      text: "#102a43",
+      accent: "#087f8c",
+      meta: "#526777",
+      footer: "#eef7f8"
+    },
+    editorial: {
+      bg1: "#181512",
+      bg2: "#3b2f28",
+      card: "#241f1c",
+      text: "#f5efe6",
+      accent: "#d4a373",
+      meta: "#c8bab0",
+      footer: "#312925"
+    },
+    paper: {
+      bg1: "#dcecf1",
+      bg2: "#eef7f8",
+      card: "#ffffff",
+      text: "#102a43",
+      accent: "#0b4f5a",
+      meta: "#526777",
+      footer: "#f2f7fa"
+    },
+    sunset: {
+      bg1: "#4a1c40",
+      bg2: "#d96b43",
+      card: "#fff9f5",
+      text: "#2c1824",
+      accent: "#b5482e",
+      meta: "#6b4f57",
+      footer: "#f7e8e2"
+    }
+  };
+  const p = palettes[style] || palettes.teal;
+
+  const grad = ctx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, p.bg1);
+  grad.addColorStop(1, p.bg2);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  const outerPad = ratio === "square" ? 56 : 68;
+  const cardTop = ratio === "square" ? 56 : (ratio === "portrait" ? 72 : 112);
+  const cardH = h - cardTop - outerPad;
+  const cardW = w - outerPad * 2;
+
+  drawRoundRectPath(ctx, outerPad, cardTop, cardW, cardH, 36);
+  ctx.fillStyle = p.card;
+  ctx.fill();
+
+  const innerPad = 56;
+  let y = cardTop + 82;
+
+  ctx.fillStyle = p.accent;
+  ctx.font = `700 24px ${bodyFont}`;
+  ctx.fillText((entry.category || "CREATIVE STUDIO").toUpperCase(), outerPad + innerPad, y);
+
+  y += 66;
+  ctx.fillStyle = p.text;
+  ctx.font = `700 ${fontChoice === "mono" ? 44 : 54}px ${bodyFont}`;
+  y = wrapCanvasText(ctx, entry.title || "Untitled", outerPad + innerPad, y, cardW - innerPad * 2, 66, 3);
+
+  if (shareState.photoDataUrl) {
+    try {
+      const img = await new Promise((res, rej) => {
+        const el = new Image();
+        el.onload = () => res(el);
+        el.onerror = rej;
+        el.src = shareState.photoDataUrl;
+      });
+      if (token !== shareState.renderToken) return;
+      const imgH = ratio === "square" ? 260 : (ratio === "portrait" ? 380 : 520);
+      const imgY = y + 28;
+      ctx.save();
+      drawRoundRectPath(ctx, outerPad + innerPad, imgY, cardW - innerPad * 2, imgH, 24);
+      ctx.clip();
+      drawImageCover(ctx, img, outerPad + innerPad, imgY, cardW - innerPad * 2, imgH);
+      ctx.restore();
+      y = imgY + imgH + 64;
+    } catch (_) {
+      y += 32;
+    }
+  } else {
+    y += 32;
+  }
+
+  ctx.fillStyle = p.meta;
+  ctx.font = `400 ${fontChoice === "mono" ? 30 : 36}px ${bodyFont}`;
+  const maxNotesLines = ratio === "square"
+    ? (shareState.photoDataUrl ? 3 : 8)
+    : (ratio === "portrait" ? (shareState.photoDataUrl ? 4 : 10) : (shareState.photoDataUrl ? 6 : 14));
+  wrapCanvasText(ctx, entry.notes || "", outerPad + innerPad, y, cardW - innerPad * 2, 52, maxNotesLines);
+
+  const barH = 84;
+  const barY = cardTop + cardH - barH - 28;
+  drawRoundRectPath(ctx, outerPad + 28, barY, cardW - 56, barH, 20);
+  ctx.fillStyle = p.footer;
+  ctx.fill();
+
+  const authorName = showAuthor && database.profile && database.profile.name ? database.profile.name.trim() : "";
+  const footerText = authorName ? `BY ${authorName.toUpperCase()} • MEDMIND LAB` : "MEDMIND LAB • CREATIVE STUDIO";
+  ctx.fillStyle = p.accent;
+  ctx.font = `700 22px ${bodyFont}`;
+  ctx.fillText(footerText.slice(0, 46), outerPad + 56, barY + 51);
+}
+
+function getShareCanvasBlob() {
+  const canvas = document.getElementById("shareCanvas");
+  return new Promise(resolve => {
+    canvas.toBlob(blob => resolve(blob), "image/png");
+  });
+}
+
+async function downloadShareCard() {
+  const blob = await getShareCanvasBlob();
+  if (!blob) return alert("Could not render image.");
+  const slug = (shareState.entry?.title || "medmind-story").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "medmind-story";
+  triggerDownload(blob, `${slug}.png`);
+}
+
+async function shareNativeCard() {
+  const blob = await getShareCanvasBlob();
+  if (!blob) return alert("Could not render image.");
+  const text = document.getElementById("shareCaption").value.trim();
+  const file = new File([blob], "medmind-story.png", { type: "image/png" });
+
+  if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({
+        title: shareState.entry?.title || "MedMind Lab",
+        text,
+        files: [file]
+      });
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+  }
+  triggerDownload(blob, "medmind-story.png");
+  await copyShareCaption();
+  alert("Downloaded PNG and copied caption. Open Instagram, Snapchat, or WhatsApp and attach the image.");
+}
+
+async function copyShareCaption() {
+  const text = document.getElementById("shareCaption").value.trim();
+  if (!text) return alert("Caption is empty.");
+  try {
+    await navigator.clipboard.writeText(text);
+    alert("Caption copied to clipboard.");
+  } catch {
+    prompt("Copy caption:", text);
+  }
+}
+
+function openSocialShare(network) {
+  const caption = document.getElementById("shareCaption").value.trim();
+  const rawLink = (shareState.entry?.link || "").trim();
+  const hasLink = hasPublicUrl(rawLink);
+
+  if (network === "whatsapp") {
+    const msg = encodeURIComponent(caption || "Check out my MedMind Lab creative note.");
+    window.open(`https://wa.me/?text=${msg}`, "_blank", "noopener,noreferrer");
+    return;
+  }
+
+  if (network === "facebook") {
+    if (!hasLink) {
+      alert("Facebook link sharing needs a public URL. Use Share Sheet or Download PNG + Copy Caption.");
+      return;
+    }
+    window.open(
+      `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(rawLink)}&quote=${encodeURIComponent(caption)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+    return;
+  }
+
+  if (network === "linkedin") {
+    if (!hasLink) {
+      alert("LinkedIn link sharing needs a public URL. Use Share Sheet or Download PNG + Copy Caption.");
+      return;
+    }
+    window.open(
+      `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(rawLink)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  }
 }
 
 const legalTexts = {
@@ -1097,7 +1516,6 @@ function saveDatabase() {
   }
 }
 
-/* IndexedDB for compressed photos */
 function openPhotoDb() {
   return new Promise((resolve, reject) => {
     if (!("indexedDB" in window)) return reject(new Error("IndexedDB unavailable"));
@@ -1221,7 +1639,6 @@ photoTypes.forEach(type => {
   });
 });
 
-/* Light PIN lock (client-side only) */
 async function hashPin(pin) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pin));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -1284,7 +1701,6 @@ async function wipeAllLocalData() {
   alert("Local browser data cleared.");
 }
 
-/* Tasks, Progress Widget & Scratchpad */
 function renderProgressWidget() {
   const total = database.tasks.length;
   const done = database.tasks.filter(t => t.done).length;
@@ -1387,7 +1803,6 @@ function sendScratchpadTo(target) {
   showPage(target);
 }
 
-/* Profile & CV */
 function saveProfile() {
   database.profile.name = document.getElementById("profileName").value.trim();
   database.profile.bio = document.getElementById("profileBio").value.trim();
@@ -1447,7 +1862,6 @@ function renderProfile() {
   });
 }
 
-/* Core CRUD + Kanban + Step 3 Filters */
 function getResearchTitle(id) {
   const r = database.research.find(x => x.id === id);
   return r ? (r.title || "Untitled Research") : "Linked Question Removed";
@@ -1633,7 +2047,7 @@ function renderEntries(type) {
       sp.className = "field-label";
       sp.textContent = (fieldLabels[k] || k) + ": ";
       p.appendChild(sp);
-      if (k === "link" && /^https?:\/\//i.test(v)) {
+      if (k === "link" && hasPublicUrl(v)) {
         const a = document.createElement("a");
         a.href = v; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = v;
         p.appendChild(a);
@@ -1666,6 +2080,14 @@ function renderEntries(type) {
       qaBtn.textContent = "Generate Q&A";
       qaBtn.onclick = () => openQaModal(entry);
       card.appendChild(qaBtn);
+    }
+
+    if (type === "creative") {
+      const shareBtn = document.createElement("button");
+      shareBtn.type = "button";
+      shareBtn.textContent = "Share Card";
+      shareBtn.onclick = () => openShareModal(entry);
+      card.appendChild(shareBtn);
     }
 
     if (type === "research") {
@@ -1899,7 +2321,6 @@ function showUpdateBanner(worker) {
 document.getElementById("scratchpad").value = database.scratchpad || "";
 saveDatabase();
 showPage("home");
- 
 </script>
 </body>
 </html>
