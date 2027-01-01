@@ -52,14 +52,19 @@ body {
 }
 
 header {
-  background: var(--header-bg);
+  background: linear-gradient(135deg, var(--header-bg), #0b4f5a);
   color: white;
   padding: 24px 16px;
   text-align: center;
   position: relative;
 }
 
-header h1 { margin: 0; }
+header h1 {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
 
 .header-actions {
   position: absolute;
@@ -119,6 +124,19 @@ main {
   max-width: 1120px;
   margin: auto;
   padding: 20px;
+}
+
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+main section:not(.hidden) {
+  animation: pageEnter 0.2s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main section:not(.hidden) { animation: none; }
 }
 
 .card {
@@ -186,6 +204,63 @@ main {
 .kanban-col h4 {
   margin: 0 0 8px;
   font-size: 14px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 8px 0 12px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--primary);
+  transition: width 0.25s ease;
+}
+
+.tool-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tool-card small { color: var(--muted); }
+
+.photo-preview {
+  max-width: 260px;
+  max-height: 180px;
+  width: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  margin: 6px 0 10px;
+  display: block;
+}
+
+.entry-photo {
+  max-width: 100%;
+  max-height: 300px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  margin-top: 8px;
+  display: block;
+}
+
+.empty-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  padding: 10px 0;
 }
 
 @media (max-width: 650px) {
@@ -295,6 +370,7 @@ footer {
     display: none !important;
   }
   .card, .entry { box-shadow: none; border: 1px solid #ccc; background: white; break-inside: avoid; }
+  .entry-photo { max-height: 220px; }
   main { max-width: 100%; padding: 0; }
 }
 </style>
@@ -318,7 +394,13 @@ footer {
 </div>
 
 <header>
-  <h1>🧠 MedMind Lab</h1>
+  <h1>
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M12 3a7 7 0 0 0-7 7c0 2.5 1.2 4.3 2.5 5.6V20h9v-4.4C17.8 14.3 19 12.5 19 10a7 7 0 0 0-7-7Z"/>
+      <path d="M9 20h6"/>
+    </svg>
+    MedMind Lab
+  </h1>
   <p>Command Center • Knowledge Base • Research • Creative Studio • Profile</p>
   <div class="header-actions">
     <button type="button" onclick="setPinLock()">🔒 PIN</button>
@@ -341,6 +423,16 @@ footer {
 
 <!-- 1. DAILY COMMAND CENTER -->
 <section id="home">
+  <div class="card">
+    <h2>📈 Today's Progress Widget</h2>
+    <p id="progressSummary" style="margin:4px 0;">0 of 0 rotation tasks completed (0%)</p>
+    <div class="progress-track" aria-hidden="true">
+      <div id="progressBar" class="progress-fill"></div>
+    </div>
+    <button type="button" class="secondary" onclick="showPage('journal')">+ New Journal Note</button>
+    <button type="button" class="secondary" onclick="showPage('creative')">Open Creative Launchpad</button>
+  </div>
+
   <div class="grid-2">
     <div class="card">
       <h2>⚡ Quick-Capture Scratchpad</h2>
@@ -424,6 +516,10 @@ footer {
       <input name="system" placeholder="e.g. Cardiology, Neurology, Nephrology">
       <label>Tags</label>
       <input name="tags" placeholder="e.g. diabetes, ECG, triage">
+      <label>Photo Attachment (De-identified / No PHI only)</label>
+      <input type="file" id="journalPhotoInput" accept="image/*">
+      <img id="journalPhotoPreview" class="photo-preview hidden" alt="Selected journal photo preview">
+      <button type="button" id="journalRemovePhotoBtn" class="secondary hidden" onclick="clearFormPhoto('journal')">Remove Photo</button>
       <label>Notes (Anonymized)</label>
       <textarea name="notes" required></textarea>
       <button type="submit">Save Note</button>
@@ -559,6 +655,37 @@ footer {
 <!-- 4. CREATIVE STUDIO & REFLECTION -->
 <section id="creative" class="hidden">
   <div class="card">
+    <h2>🚀 Free Creative Studio Launchpad</h2>
+    <p>Jump straight into free or freemium tools for posters, diagrams, slides, and image editing.</p>
+    <div class="grid">
+      <div class="tool-card">
+        <div><strong>Canva</strong><br><small>Posters, graphical abstracts, slides</small></div>
+        <a class="resource-link" href="https://www.canva.com/" target="_blank" rel="noopener noreferrer">Open Canva ↗</a>
+      </div>
+      <div class="tool-card">
+        <div><strong>Excalidraw</strong><br><small>Fast pathways, flowcharts, sketches</small></div>
+        <a class="resource-link" href="https://excalidraw.com/" target="_blank" rel="noopener noreferrer">Open Excalidraw ↗</a>
+      </div>
+      <div class="tool-card">
+        <div><strong>tldraw</strong><br><small>Infinite whiteboard &amp; concept maps</small></div>
+        <a class="resource-link" href="https://www.tldraw.com/" target="_blank" rel="noopener noreferrer">Open tldraw ↗</a>
+      </div>
+      <div class="tool-card">
+        <div><strong>Photopea</strong><br><small>Browser Photoshop-style editor</small></div>
+        <a class="resource-link" href="https://www.photopea.com/" target="_blank" rel="noopener noreferrer">Open Photopea ↗</a>
+      </div>
+      <div class="tool-card">
+        <div><strong>Figma</strong><br><small>Clean layouts &amp; UI mockups</small></div>
+        <a class="resource-link" href="https://www.figma.com/" target="_blank" rel="noopener noreferrer">Open Figma ↗</a>
+      </div>
+      <div class="tool-card">
+        <div><strong>Wikimedia Commons</strong><br><small>Open medical &amp; science illustrations</small></div>
+        <a class="resource-link" href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Open Commons ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
     <h2>🎨 Creative Studio &amp; Reflection Space</h2>
     <p>Keep essays, side projects, and external portfolio links (Behance, Flickr, SoundCloud, GitHub) here.</p>
     <form id="creativeForm">
@@ -574,6 +701,10 @@ footer {
       </select>
       <label>External Link (Portfolio / Audio / Repo)</label>
       <input name="link" type="url" placeholder="https://...">
+      <label>Cover / Draft Photo (Optional)</label>
+      <input type="file" id="creativePhotoInput" accept="image/*">
+      <img id="creativePhotoPreview" class="photo-preview hidden" alt="Selected creative photo preview">
+      <button type="button" id="creativeRemovePhotoBtn" class="secondary hidden" onclick="clearFormPhoto('creative')">Remove Photo</button>
       <label>Notes / Draft</label>
       <textarea name="notes" required></textarea>
       <button type="submit">Save Creative Item</button>
@@ -637,7 +768,7 @@ footer {
   <div class="card">
     <h2>💾 Data Backup &amp; Portability</h2>
     <div id="backupMeta" class="meta-box"></div>
-    <button type="button" onclick="exportData()">Download JSON Backup</button>
+    <button type="button" onclick="exportData()">Download JSON Backup (Includes Photos)</button>
     <button type="button" onclick="exportResearchCSV()">Export Research CSV</button>
     <label>Restore JSON Backup</label>
     <input type="file" id="backupFile" accept=".json,application/json">
@@ -648,16 +779,22 @@ footer {
 </main>
 
 <footer>
-  MedMind Lab v4 • Personal learning prototype. Not for clinical records.
+  MedMind Lab v4.1 • Personal learning prototype. Not for clinical records.
 </footer>
 
 <script>
 const types = ["research", "journal", "literature", "creative"];
+const photoTypes = ["journal", "creative"];
 const storageKey = "medmind_v4";
 const legacyKey = "medmind_v3";
 const themeKey = "medmind_theme";
 const pinKey = "medmind_pin_hash";
 const lastBackupKey = "medmind_last_backup_v4";
+
+const dbName = "medmind_media_v1";
+const storeName = "photos";
+const photoCache = {};
+const draftPhotoDataUrl = { journal: "", creative: "" };
 
 const fieldLabels = {
   stage: "Pipeline Stage",
@@ -760,6 +897,130 @@ function saveDatabase() {
   }
 }
 
+/* IndexedDB for compressed photos */
+function openPhotoDb() {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) return reject(new Error("IndexedDB unavailable"));
+    const req = indexedDB.open(dbName, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(storeName)) {
+        db.createObjectStore(storeName, { keyPath: "id" });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function savePhoto(photoId, dataUrl) {
+  photoCache[photoId] = dataUrl;
+  try {
+    const db = await openPhotoDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readwrite");
+      tx.objectStore(storeName).put({ id: photoId, dataUrl });
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch (e) { console.error("Photo save error:", e); }
+}
+
+async function getPhoto(photoId) {
+  if (!photoId) return "";
+  if (photoCache[photoId]) return photoCache[photoId];
+  try {
+    const db = await openPhotoDb();
+    const rec = await new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readonly");
+      const req = tx.objectStore(storeName).get(photoId);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    if (rec && rec.dataUrl) {
+      photoCache[photoId] = rec.dataUrl;
+      return rec.dataUrl;
+    }
+  } catch (e) { console.error("Photo read error:", e); }
+  return "";
+}
+
+async function deletePhoto(photoId) {
+  if (!photoId) return;
+  delete photoCache[photoId];
+  try {
+    const db = await openPhotoDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readwrite");
+      tx.objectStore(storeName).delete(photoId);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch (e) { console.error("Photo delete error:", e); }
+}
+
+async function compressImageFile(file, maxWidth = 1000, quality = 0.75) {
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+  const img = await new Promise((resolve, reject) => {
+    const el = new Image();
+    el.onload = () => resolve(el);
+    el.onerror = reject;
+    el.src = dataUrl;
+  });
+  const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(img.width * scale);
+  canvas.height = Math.round(img.height * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", quality);
+}
+
+function setFormPhotoPreview(type, dataUrl) {
+  draftPhotoDataUrl[type] = dataUrl || "";
+  const img = document.getElementById(type + "PhotoPreview");
+  const btn = document.getElementById(type + "RemovePhotoBtn");
+  if (!img || !btn) return;
+  if (dataUrl) {
+    img.src = dataUrl;
+    img.classList.remove("hidden");
+    btn.classList.remove("hidden");
+  } else {
+    img.removeAttribute("src");
+    img.classList.add("hidden");
+    btn.classList.add("hidden");
+  }
+}
+
+function clearFormPhoto(type) {
+  const input = document.getElementById(type + "PhotoInput");
+  if (input) input.value = "";
+  const form = document.getElementById(type + "Form");
+  if (form && form.elements.photoId) form.elements.photoId.value = "";
+  setFormPhotoPreview(type, "");
+}
+
+photoTypes.forEach(type => {
+  const input = document.getElementById(type + "PhotoInput");
+  if (!input) return;
+  input.addEventListener("change", async () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return alert("Please choose an image file.");
+    try {
+      const compressed = await compressImageFile(file);
+      setFormPhotoPreview(type, compressed);
+    } catch {
+      alert("Could not process that image.");
+    }
+  });
+});
+
 /* Light PIN lock (client-side only) */
 async function hashPin(pin) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pin));
@@ -793,7 +1054,15 @@ if (localStorage.getItem(pinKey)) {
   document.getElementById("lockOverlay").classList.remove("hidden");
 }
 
-/* Tasks & Scratchpad */
+/* Tasks, Progress Widget & Scratchpad */
+function renderProgressWidget() {
+  const total = database.tasks.length;
+  const done = database.tasks.filter(t => t.done).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById("progressSummary").textContent = `${done} of ${total} rotation tasks completed (${pct}%)`;
+  document.getElementById("progressBar").style.width = pct + "%";
+}
+
 function addTask() {
   const input = document.getElementById("taskInput");
   const tag = document.getElementById("taskTag");
@@ -804,6 +1073,7 @@ function addTask() {
   tag.value = "";
   saveDatabase();
   renderTasks();
+  renderProgressWidget();
 }
 
 function renderTasks() {
@@ -811,6 +1081,7 @@ function renderTasks() {
   list.replaceChildren();
   if (!database.tasks.length) {
     list.textContent = "No tasks yet.";
+    renderProgressWidget();
     return;
   }
   database.tasks.forEach(task => {
@@ -819,7 +1090,7 @@ function renderTasks() {
     const cb = document.createElement("input");
     cb.type = "checkbox";
     cb.checked = !!task.done;
-    cb.onchange = () => { task.done = cb.checked; saveDatabase(); renderTasks(); };
+    cb.onchange = () => { task.done = cb.checked; saveDatabase(); renderTasks(); renderProgressWidget(); };
 
     const span = document.createElement("span");
     span.textContent = task.text + (task.tag ? ` [${task.tag}]` : "");
@@ -833,10 +1104,12 @@ function renderTasks() {
       database.tasks = database.tasks.filter(t => t.id !== task.id);
       saveDatabase();
       renderTasks();
+      renderProgressWidget();
     };
     row.append(cb, span, del);
     list.appendChild(row);
   });
+  renderProgressWidget();
 }
 
 function saveScratchpad() {
@@ -1005,9 +1278,10 @@ function setupForm(type) {
   const form = document.getElementById(type + "Form");
   form.addEventListener("reset", () => {
     if (form.elements.editId) form.elements.editId.value = "";
+    if (photoTypes.includes(type)) clearFormPhoto(type);
     if (type === "research") setTimeout(updateFramework, 0);
   });
-  form.addEventListener("submit", e => {
+  form.addEventListener("submit", async e => {
     e.preventDefault();
     const entry = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, String(v).trim()]));
     const editId = entry.editId;
@@ -1016,6 +1290,19 @@ function setupForm(type) {
     entry.id = existing ? existing.id : makeId();
     entry.created = existing ? existing.created : new Date().toISOString();
     entry.updated = new Date().toISOString();
+
+    if (photoTypes.includes(type)) {
+      const chosenImg = draftPhotoDataUrl[type];
+      if (chosenImg) {
+        const photoId = existing && existing.photoId ? existing.photoId : ("photo_" + makeId());
+        await savePhoto(photoId, chosenImg);
+        entry.photoId = photoId;
+      } else if (existing && existing.photoId) {
+        await deletePhoto(existing.photoId);
+        delete entry.photoId;
+      }
+    }
+
     if (type === "research") {
       entry.question = `Among ${entry.population}, does ${entry.factor} compared with ${entry.comparison} affect ${entry.outcome}?`;
     }
@@ -1061,7 +1348,7 @@ function renderEntries(type) {
 
   const list = database[type].filter(item => {
     if (q) {
-      const match = Object.entries(item).some(([k, v]) => !["id", "created", "updated"].includes(k) && String(v || "").toLowerCase().includes(q));
+      const match = Object.entries(item).some(([k, v]) => !["id", "photoId", "created", "updated"].includes(k) && String(v || "").toLowerCase().includes(q));
       if (!match) return false;
     }
     if (type === "journal" && fv && item.category !== fv) return false;
@@ -1078,7 +1365,16 @@ function renderEntries(type) {
     return true;
   });
 
-  if (!list.length) { container.textContent = "No matching entries."; return; }
+  if (!list.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>`;
+    const txt = document.createElement("span");
+    txt.textContent = "No matching entries yet.";
+    empty.appendChild(txt);
+    container.appendChild(empty);
+    return;
+  }
 
   list.forEach(entry => {
     const card = document.createElement("div");
@@ -1101,7 +1397,7 @@ function renderEntries(type) {
     }
 
     Object.entries(entry).forEach(([k, v]) => {
-      if (["id", "title", "created", "updated", "category", "stage"].includes(k) || !v) return;
+      if (["id", "photoId", "title", "created", "updated", "category", "stage"].includes(k) || !v) return;
       const p = document.createElement("p");
       const sp = document.createElement("span");
       sp.className = "field-label";
@@ -1118,6 +1414,14 @@ function renderEntries(type) {
       }
       card.appendChild(p);
     });
+
+    if (entry.photoId) {
+      const img = document.createElement("img");
+      img.className = "entry-photo";
+      img.alt = entry.title || "Attached photo";
+      getPhoto(entry.photoId).then(src => { if (src) img.src = src; });
+      card.appendChild(img);
+    }
 
     if (type === "literature" && /^[0-9]+$/.test(entry.pmid || "")) {
       const a = document.createElement("a");
@@ -1140,18 +1444,23 @@ function renderEntries(type) {
 
     const editBtn = document.createElement("button");
     editBtn.type = "button"; editBtn.className = "secondary"; editBtn.textContent = "Edit";
-    editBtn.onclick = () => {
+    editBtn.onclick = async () => {
       if (type === "literature") syncLiteratureResearchOptions();
       const form = document.getElementById(type + "Form");
       [...form.elements].forEach(el => { if (el.name) el.value = el.name === "editId" ? entry.id : (entry[el.name] || ""); });
+      if (photoTypes.includes(type)) {
+        const src = entry.photoId ? await getPhoto(entry.photoId) : "";
+        setFormPhotoPreview(type, src);
+      }
       if (type === "research") updateFramework();
       form.scrollIntoView({ behavior: "smooth" });
     };
 
     const delBtn = document.createElement("button");
     delBtn.type = "button"; delBtn.className = "danger"; delBtn.textContent = "Delete";
-    delBtn.onclick = () => {
+    delBtn.onclick = async () => {
       if (!confirm("Delete this entry?")) return;
+      if (entry.photoId) await deletePhoto(entry.photoId);
       database[type] = database[type].filter(x => x.id !== entry.id);
       saveDatabase();
       updateDisplay();
@@ -1210,10 +1519,11 @@ function updateDashboard() {
 function updateBackupMeta() {
   const box = document.getElementById("backupMeta");
   const total = types.reduce((s, t) => s + database[t].length, 0) + database.tasks.length;
+  const photosCount = photoTypes.reduce((s, t) => s + database[t].filter(x => x.photoId).length, 0);
   const kb = (new Blob([JSON.stringify(database)]).size / 1024).toFixed(1);
   const lastRaw = localStorage.getItem(lastBackupKey);
   const lastText = lastRaw ? new Date(lastRaw).toLocaleString() : "Never";
-  box.textContent = `Total Items: ${total} • Storage Used: ${kb} KB • Last Backup: ${lastText} • Schema: medmind_v4`;
+  box.textContent = `Total Items: ${total} • Photos: ${photosCount} • Text Storage: ${kb} KB • Last Backup: ${lastText} • Schema: medmind_v4.1`;
 }
 
 function updateDisplay() {
@@ -1248,12 +1558,21 @@ function triggerDownload(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function exportData() {
+async function exportData() {
   const now = new Date().toISOString();
+  const photos = {};
+  for (const t of photoTypes) {
+    for (const item of database[t]) {
+      if (item.photoId) {
+        const src = await getPhoto(item.photoId);
+        if (src) photos[item.photoId] = src;
+      }
+    }
+  }
   localStorage.setItem(lastBackupKey, now);
   triggerDownload(
-    new Blob([JSON.stringify({ app: "MedMind Lab", version: 4, exportedAt: now, data: database }, null, 2)], { type: "application/json" }),
-    "medmind-v4-backup.json"
+    new Blob([JSON.stringify({ app: "MedMind Lab", version: 4.1, exportedAt: now, data: database, photos }, null, 2)], { type: "application/json" }),
+    "medmind-v4.1-backup.json"
   );
   updateBackupMeta();
 }
@@ -1275,6 +1594,13 @@ async function importData() {
     if (!validData(incoming)) throw new Error("Invalid backup");
     if (!confirm("Replace all current entries?")) return;
     database = { ...emptyData(), ...incoming, profile: { ...emptyData().profile, ...(incoming.profile || {}) } };
+    if (parsed.photos && typeof parsed.photos === "object") {
+      for (const [photoId, dataUrl] of Object.entries(parsed.photos)) {
+        if (typeof dataUrl === "string" && dataUrl.startsWith("data:image/")) {
+          await savePhoto(photoId, dataUrl);
+        }
+      }
+    }
     saveDatabase();
     updateDisplay();
     alert("Backup restored!");
