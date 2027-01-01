@@ -1696,6 +1696,122 @@ function showUpdateBanner(worker) {
 document.getElementById("scratchpad").value = database.scratchpad || "";
 saveDatabase();
 showPage("home");
+  
+const MedMindHelper = {
+  /**
+   * 1. Turn de-identified ward pearls into active-recall Q&A pairs
+   * @param {string} rawText - Multi-line or sentence-based study pearls
+   * @param {string} topic - Optional organ system / rotation tag
+   */
+  pearlsToQA(rawText, topic = "Clinical Pearl") {
+    const lines = String(rawText || "")
+      .split(/\n+|(?<=[.!?])\s+/)
+      .map(s => s.replace(/^[-*•\d.)\s]+/, "").trim())
+      .filter(s => s.length >= 15);
+
+    return lines.map((line, idx) => {
+      // Try to split "X is Y" or "X causes Y" into a direct stem
+      const isMatch = line.match(/^(.{4,60}?)\s+(?:is|are|indicates?|suggests?|causes?|presents with)\s+(.+)$/i);
+      if (isMatch) {
+        const subject = isMatch[1].trim();
+        const predicate = isMatch[2].trim();
+        return {
+          id: `qa_${idx + 1}`,
+          topic,
+          question: `What is the key ${topic.toLowerCase()} rule regarding "${subject}"?`,
+          answer: predicate,
+          cloze: line.replace(predicate, "_____")
+        };
+      }
+
+      // Fallback: mask the longest capitalized/technical phrase for cloze recall
+      const words = line.split(/\s+/);
+      const target = words.slice(-Math.min(3, words.length)).join(" ");
+      return {
+        id: `qa_${idx + 1}`,
+        topic,
+        question: `Recall the missing takeaway (${topic}): ${line.replace(target, "_____")}`,
+        answer: line,
+        cloze: line.replace(target, "_____")
+      };
+    });
+  },
+
+  /**
+   * 2. Draft & validate a PICO or PECO research question
+   */
+  buildResearchQuestion({
+    framework = "PICO",
+    population = "",
+    factor = "", // Intervention (PICO) or Exposure (PECO)
+    comparison = "",
+    outcome = "",
+    design = ""
+  }) {
+    const fw = String(framework).toUpperCase() === "PECO" ? "PECO" : "PICO";
+    const factorLabel = fw === "PECO" ? "exposure" : "intervention";
+
+    const missing = [];
+    if (!population.trim()) missing.push("Population");
+    if (!factor.trim()) missing.push(fw === "PECO" ? "Exposure" : "Intervention");
+    if (!outcome.trim()) missing.push("Outcome");
+
+    const compClause = comparison.trim()
+      ? ` compared with ${comparison.trim()}`
+      : " compared with standard care or no comparator";
+    const designClause = design.trim() ? ` (${design.trim()})` : "";
+
+    const question =
+      `In ${population.trim() || "[population]"}, how does ${factor.trim() || `[${factorLabel}]`}` +
+      `${compClause} affect ${outcome.trim() || "[outcome]"}${designClause}?`;
+
+    return {
+      framework: fw,
+      question,
+      isComplete: missing.length === 0,
+      missingFields: missing
+    };
+  },
+
+  /**
+   * 3. Generate a PubMed Boolean search string + URL
+   */
+  buildPubMedQuery({
+    population = "",
+    factor = "",
+    comparison = "",
+    outcome = "",
+    extraTerms = [],
+    studyType = "" // e.g. "Randomized Controlled Trial", "Systematic Review"
+  }) {
+    const clean = v => String(v || "").trim().replace(/\s+/g, " ");
+    const toBlock = (val, fieldTag = "[tiab]") => {
+      const t = clean(val);
+      if (!t) return "";
+      const parts = t.split(/[,;]+/).map(p => p.trim()).filter(Boolean);
+      if (parts.length === 1) return `("${parts[0]}"${fieldTag})`;
+      return "(" + parts.map(p => `"${p}"${fieldTag}`).join(" OR ") + ")";
+    };
+
+    const blocks = [
+      toBlock(population),
+      toBlock(factor),
+      toBlock(comparison),
+      toBlock(outcome),
+      ...extraTerms.map(t => toBlock(t)).filter(Boolean)
+    ].filter(Boolean);
+
+    if (studyType.trim()) {
+      blocks.push(`("${clean(studyType)}"[pt])`);
+    }
+
+    const query = blocks.join(" AND ");
+    const url = `https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(query)}`;
+    return { query, url };
+  }
+};
+
+
 </script>
 </body>
 </html>
