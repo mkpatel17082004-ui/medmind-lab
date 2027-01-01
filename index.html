@@ -322,6 +322,14 @@ label { display: block; font-weight: bold; margin-top: 10px; }
   margin: 12px 0;
 }
 
+.qa-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
 .lock-overlay {
   position: fixed;
   inset: 0;
@@ -787,6 +795,14 @@ footer {
   </div>
 </div>
 
+<div id="qaModal" class="lock-overlay hidden" onclick="if(event.target===this) closeQaModal()">
+  <div class="lock-card" style="max-width:640px;text-align:left;max-height:82vh;overflow-y:auto;">
+    <h3 id="qaModalTitle" style="margin-top:0;">Active-Recall Q&amp;A</h3>
+    <div id="qaModalBody"></div>
+    <button type="button" onclick="closeQaModal()">Close</button>
+  </div>
+</div>
+
 <script>
 const types = ["research", "journal", "literature", "creative"];
 const photoTypes = ["journal", "creative"];
@@ -800,6 +816,158 @@ const dbName = "medmind_media_v1";
 const storeName = "photos";
 const photoCache = {};
 const draftPhotoDataUrl = { journal: "", creative: "" };
+
+const MedMindHelper = {
+  pearlsToQA(rawText, topic = "Clinical Pearl") {
+    const lines = String(rawText || "")
+      .split(/\n+|(?<=[.!?])\s+/)
+      .map(s => s.replace(/^[-*•\d.)\s]+/, "").trim())
+      .filter(s => s.length >= 15);
+
+    return lines.map((line, idx) => {
+      const isMatch = line.match(/^(.{4,60}?)\s+(?:is|are|indicates?|suggests?|causes?|presents with)\s+(.+)$/i);
+      if (isMatch) {
+        const subject = isMatch[1].trim();
+        const predicate = isMatch[2].trim();
+        return {
+          id: `qa_${idx + 1}`,
+          topic,
+          question: `What is the key ${topic.toLowerCase()} rule regarding "${subject}"?`,
+          answer: predicate,
+          cloze: line.replace(predicate, "_____")
+        };
+      }
+
+      const words = line.split(/\s+/);
+      const target = words.slice(-Math.min(3, words.length)).join(" ");
+      return {
+        id: `qa_${idx + 1}`,
+        topic,
+        question: `Recall the missing takeaway (${topic}): ${line.replace(target, "_____")}`,
+        answer: line,
+        cloze: line.replace(target, "_____")
+      };
+    });
+  },
+
+  buildResearchQuestion({
+    framework = "PICO",
+    population = "",
+    factor = "",
+    comparison = "",
+    outcome = "",
+    design = ""
+  }) {
+    const fw = String(framework).toUpperCase() === "PECO" ? "PECO" : "PICO";
+    const factorLabel = fw === "PECO" ? "exposure" : "intervention";
+
+    const missing = [];
+    if (!population.trim()) missing.push("Population");
+    if (!factor.trim()) missing.push(fw === "PECO" ? "Exposure" : "Intervention");
+    if (!outcome.trim()) missing.push("Outcome");
+
+    const compClause = comparison.trim()
+      ? ` compared with ${comparison.trim()}`
+      : " compared with standard care or no comparator";
+    const designClause = design.trim() ? ` (${design.trim()})` : "";
+
+    const question =
+      `In ${population.trim() || "[population]"}, how does ${factor.trim() || `[${factorLabel}]`}` +
+      `${compClause} affect ${outcome.trim() || "[outcome]"}${designClause}?`;
+
+    return {
+      framework: fw,
+      question,
+      isComplete: missing.length === 0,
+      missingFields: missing
+    };
+  },
+
+  buildPubMedQuery({
+    population = "",
+    factor = "",
+    comparison = "",
+    outcome = "",
+    extraTerms = [],
+    studyType = ""
+  }) {
+    const clean = v => String(v || "").trim().replace(/\s+/g, " ");
+    const toBlock = (val, fieldTag = "[tiab]") => {
+      const t = clean(val);
+      if (!t) return "";
+      const parts = t.split(/[,;]+/).map(p => p.trim()).filter(Boolean);
+      if (parts.length === 1) return `("${parts[0]}"${fieldTag})`;
+      return "(" + parts.map(p => `"${p}"${fieldTag}`).join(" OR ") + ")";
+    };
+
+    const blocks = [
+      toBlock(population),
+      toBlock(factor),
+      toBlock(comparison),
+      toBlock(outcome),
+      ...extraTerms.map(t => toBlock(t)).filter(Boolean)
+    ].filter(Boolean);
+
+    if (studyType.trim()) {
+      blocks.push(`("${clean(studyType)}"[pt])`);
+    }
+
+    const query = blocks.join(" AND ");
+    const url = `https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(query)}`;
+    return { query, url };
+  }
+};
+
+function openQaModal(entry) {
+  const topic = entry.system || entry.category || "Clinical Pearl";
+  const cards = MedMindHelper.pearlsToQA(entry.notes || "", topic);
+  const titleEl = document.getElementById("qaModalTitle");
+  const bodyEl = document.getElementById("qaModalBody");
+  titleEl.textContent = `Q&A Cards — ${entry.title || "Note"}`;
+  bodyEl.replaceChildren();
+
+  if (!cards.length) {
+    const p = document.createElement("p");
+    p.textContent = "Add at least one full sentence (15+ characters) in Notes to generate Q&A cards.";
+    bodyEl.appendChild(p);
+  } else {
+    cards.forEach((c, i) => {
+      const box = document.createElement("div");
+      box.className = "qa-card";
+      const q = document.createElement("p");
+      q.innerHTML = `<strong>Q${i + 1}:</strong> `;
+      q.appendChild(document.createTextNode(c.question));
+
+      const cloze = document.createElement("p");
+      cloze.style.fontSize = "13px";
+      cloze.style.color = "var(--muted)";
+      cloze.textContent = `Cloze: ${c.cloze}`;
+
+      const ans = document.createElement("p");
+      ans.className = "hidden";
+      ans.innerHTML = `<strong>Answer:</strong> `;
+      ans.appendChild(document.createTextNode(c.answer));
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "secondary";
+      btn.textContent = "Show Answer";
+      btn.onclick = () => {
+        const hidden = ans.classList.toggle("hidden");
+        btn.textContent = hidden ? "Show Answer" : "Hide Answer";
+      };
+
+      box.append(q, cloze, btn, ans);
+      bodyEl.appendChild(box);
+    });
+  }
+
+  document.getElementById("qaModal").classList.remove("hidden");
+}
+
+function closeQaModal() {
+  document.getElementById("qaModal").classList.add("hidden");
+}
 
 const legalTexts = {
   privacy: {
@@ -1366,7 +1534,7 @@ function setupForm(type) {
     }
 
     if (type === "research") {
-      entry.question = `Among ${entry.population}, does ${entry.factor} compared with ${entry.comparison} affect ${entry.outcome}?`;
+      entry.question = MedMindHelper.buildResearchQuestion(entry).question;
     }
     const prev = database[type];
     database[type] = existing ? prev.map(x => x.id === editId ? entry : x) : [entry, ...prev];
@@ -1492,16 +1660,51 @@ function renderEntries(type) {
       card.appendChild(a);
     }
 
+    if (type === "journal") {
+      const qaBtn = document.createElement("button");
+      qaBtn.type = "button";
+      qaBtn.textContent = "Generate Q&A";
+      qaBtn.onclick = () => openQaModal(entry);
+      card.appendChild(qaBtn);
+    }
+
     if (type === "research") {
       const pubBtn = document.createElement("button");
       pubBtn.type = "button";
       pubBtn.textContent = "Find Related Literature";
       pubBtn.onclick = () => {
-        const terms = [entry.population, entry.factor, entry.outcome].filter(Boolean);
-        if (!terms.length) return alert("No search terms.");
-        window.open("https://pubmed.ncbi.nlm.nih.gov/?term=" + encodeURIComponent(terms.map(t => `(${t})`).join(" AND ")), "_blank", "noopener,noreferrer");
+        const { url } = MedMindHelper.buildPubMedQuery({
+          population: entry.population,
+          factor: entry.factor,
+          comparison: entry.comparison,
+          outcome: entry.outcome,
+          studyType: entry.design
+        });
+        window.open(url, "_blank", "noopener,noreferrer");
       };
       card.appendChild(pubBtn);
+
+      const copyQueryBtn = document.createElement("button");
+      copyQueryBtn.type = "button";
+      copyQueryBtn.className = "secondary";
+      copyQueryBtn.textContent = "Copy PubMed Query";
+      copyQueryBtn.onclick = async () => {
+        const { query } = MedMindHelper.buildPubMedQuery({
+          population: entry.population,
+          factor: entry.factor,
+          comparison: entry.comparison,
+          outcome: entry.outcome,
+          studyType: entry.design
+        });
+        if (!query) return alert("No query terms available.");
+        try {
+          await navigator.clipboard.writeText(query);
+          alert("Copied PubMed query:\n" + query);
+        } catch {
+          prompt("Copy PubMed query:", query);
+        }
+      };
+      card.appendChild(copyQueryBtn);
     }
 
     const editBtn = document.createElement("button");
@@ -1696,123 +1899,6 @@ function showUpdateBanner(worker) {
 document.getElementById("scratchpad").value = database.scratchpad || "";
 saveDatabase();
 showPage("home");
-  
-const MedMindHelper = {
-  /**
-   * 1. Turn de-identified ward pearls into active-recall Q&A pairs
-   * @param {string} rawText - Multi-line or sentence-based study pearls
-   * @param {string} topic - Optional organ system / rotation tag
-   */
-  pearlsToQA(rawText, topic = "Clinical Pearl") {
-    const lines = String(rawText || "")
-      .split(/\n+|(?<=[.!?])\s+/)
-      .map(s => s.replace(/^[-*•\d.)\s]+/, "").trim())
-      .filter(s => s.length >= 15);
-
-    return lines.map((line, idx) => {
-      // Try to split "X is Y" or "X causes Y" into a direct stem
-      const isMatch = line.match(/^(.{4,60}?)\s+(?:is|are|indicates?|suggests?|causes?|presents with)\s+(.+)$/i);
-      if (isMatch) {
-        const subject = isMatch[1].trim();
-        const predicate = isMatch[2].trim();
-        return {
-          id: `qa_${idx + 1}`,
-          topic,
-          question: `What is the key ${topic.toLowerCase()} rule regarding "${subject}"?`,
-          answer: predicate,
-          cloze: line.replace(predicate, "_____")
-        };
-      }
-
-      // Fallback: mask the longest capitalized/technical phrase for cloze recall
-      const words = line.split(/\s+/);
-      const target = words.slice(-Math.min(3, words.length)).join(" ");
-      return {
-        id: `qa_${idx + 1}`,
-        topic,
-        question: `Recall the missing takeaway (${topic}): ${line.replace(target, "_____")}`,
-        answer: line,
-        cloze: line.replace(target, "_____")
-      };
-    });
-  },
-
-  /**
-   * 2. Draft & validate a PICO or PECO research question
-   */
-  buildResearchQuestion({
-    framework = "PICO",
-    population = "",
-    factor = "", // Intervention (PICO) or Exposure (PECO)
-    comparison = "",
-    outcome = "",
-    design = ""
-  }) {
-    const fw = String(framework).toUpperCase() === "PECO" ? "PECO" : "PICO";
-    const factorLabel = fw === "PECO" ? "exposure" : "intervention";
-
-    const missing = [];
-    if (!population.trim()) missing.push("Population");
-    if (!factor.trim()) missing.push(fw === "PECO" ? "Exposure" : "Intervention");
-    if (!outcome.trim()) missing.push("Outcome");
-
-    const compClause = comparison.trim()
-      ? ` compared with ${comparison.trim()}`
-      : " compared with standard care or no comparator";
-    const designClause = design.trim() ? ` (${design.trim()})` : "";
-
-    const question =
-      `In ${population.trim() || "[population]"}, how does ${factor.trim() || `[${factorLabel}]`}` +
-      `${compClause} affect ${outcome.trim() || "[outcome]"}${designClause}?`;
-
-    return {
-      framework: fw,
-      question,
-      isComplete: missing.length === 0,
-      missingFields: missing
-    };
-  },
-
-  /**
-   * 3. Generate a PubMed Boolean search string + URL
-   */
-  buildPubMedQuery({
-    population = "",
-    factor = "",
-    comparison = "",
-    outcome = "",
-    extraTerms = [],
-    studyType = "" // e.g. "Randomized Controlled Trial", "Systematic Review"
-  }) {
-    const clean = v => String(v || "").trim().replace(/\s+/g, " ");
-    const toBlock = (val, fieldTag = "[tiab]") => {
-      const t = clean(val);
-      if (!t) return "";
-      const parts = t.split(/[,;]+/).map(p => p.trim()).filter(Boolean);
-      if (parts.length === 1) return `("${parts[0]}"${fieldTag})`;
-      return "(" + parts.map(p => `"${p}"${fieldTag}`).join(" OR ") + ")";
-    };
-
-    const blocks = [
-      toBlock(population),
-      toBlock(factor),
-      toBlock(comparison),
-      toBlock(outcome),
-      ...extraTerms.map(t => toBlock(t)).filter(Boolean)
-    ].filter(Boolean);
-
-    if (studyType.trim()) {
-      blocks.push(`("${clean(studyType)}"[pt])`);
-    }
-
-    const query = blocks.join(" AND ");
-    const url = `https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(query)}`;
-    return { query, url };
-  }
-};
-
-
 </script>
 </body>
 </html>
-
