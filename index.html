@@ -655,31 +655,19 @@ footer {
 <!-- 4. CREATIVE STUDIO & REFLECTION -->
 <section id="creative" class="hidden">
   <div class="card">
-    <h2>🚀 Free Creative Studio Launchpad</h2>
-    <p>Jump straight into free or freemium tools for posters, diagrams, slides, and image editing.</p>
+    <h2>🚀 Core Creative Studio Launchpad</h2>
+    <p>Lean, non-overlapping tools for posters, clinical pathways, and open medical visuals.</p>
     <div class="grid">
       <div class="tool-card">
-        <div><strong>Canva</strong><br><small>Posters, graphical abstracts, slides</small></div>
+        <div><strong>Canva</strong><br><small>Posters, graphical abstracts, slides, humanities graphics</small></div>
         <a class="resource-link" href="https://www.canva.com/" target="_blank" rel="noopener noreferrer">Open Canva ↗</a>
       </div>
       <div class="tool-card">
-        <div><strong>Excalidraw</strong><br><small>Fast pathways, flowcharts, sketches</small></div>
+        <div><strong>Excalidraw</strong><br><small>Clinical algorithms, pathways, quick sketches</small></div>
         <a class="resource-link" href="https://excalidraw.com/" target="_blank" rel="noopener noreferrer">Open Excalidraw ↗</a>
       </div>
       <div class="tool-card">
-        <div><strong>tldraw</strong><br><small>Infinite whiteboard &amp; concept maps</small></div>
-        <a class="resource-link" href="https://www.tldraw.com/" target="_blank" rel="noopener noreferrer">Open tldraw ↗</a>
-      </div>
-      <div class="tool-card">
-        <div><strong>Photopea</strong><br><small>Browser Photoshop-style editor</small></div>
-        <a class="resource-link" href="https://www.photopea.com/" target="_blank" rel="noopener noreferrer">Open Photopea ↗</a>
-      </div>
-      <div class="tool-card">
-        <div><strong>Figma</strong><br><small>Clean layouts &amp; UI mockups</small></div>
-        <a class="resource-link" href="https://www.figma.com/" target="_blank" rel="noopener noreferrer">Open Figma ↗</a>
-      </div>
-      <div class="tool-card">
-        <div><strong>Wikimedia Commons</strong><br><small>Open medical &amp; science illustrations</small></div>
+        <div><strong>Wikimedia Commons</strong><br><small>Open-license anatomy &amp; science illustrations</small></div>
         <a class="resource-link" href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Open Commons ↗</a>
       </div>
     </div>
@@ -779,7 +767,7 @@ footer {
 </main>
 
 <footer>
-  MedMind Lab v4.1 • Personal learning prototype. Not for clinical records.
+  MedMind Lab v4.2 • Personal learning prototype. Not for clinical records.
 </footer>
 
 <script>
@@ -1523,7 +1511,7 @@ function updateBackupMeta() {
   const kb = (new Blob([JSON.stringify(database)]).size / 1024).toFixed(1);
   const lastRaw = localStorage.getItem(lastBackupKey);
   const lastText = lastRaw ? new Date(lastRaw).toLocaleString() : "Never";
-  box.textContent = `Total Items: ${total} • Photos: ${photosCount} • Text Storage: ${kb} KB • Last Backup: ${lastText} • Schema: medmind_v4.1`;
+  box.textContent = `Total Items: ${total} • Photos: ${photosCount} • Text Storage: ${kb} KB • Last Backup: ${lastText} • Schema: medmind_v4.2`;
 }
 
 function updateDisplay() {
@@ -1571,8 +1559,8 @@ async function exportData() {
   }
   localStorage.setItem(lastBackupKey, now);
   triggerDownload(
-    new Blob([JSON.stringify({ app: "MedMind Lab", version: 4.1, exportedAt: now, data: database, photos }, null, 2)], { type: "application/json" }),
-    "medmind-v4.1-backup.json"
+    new Blob([JSON.stringify({ app: "MedMind Lab", version: 4.2, exportedAt: now, data: database, photos }, null, 2)], { type: "application/json" }),
+    "medmind-v4.2-backup.json"
   );
   updateBackupMeta();
 }
